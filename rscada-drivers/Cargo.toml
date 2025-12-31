@@ -1,0 +1,13 @@
+[package]
+name = "rscada-drivers"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rscada-core = { workspace = true }
+tokio = { workspace = true }
+async-trait = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+tokio-modbus = { workspace = true } # Example driver
+futures = { workspace = true }

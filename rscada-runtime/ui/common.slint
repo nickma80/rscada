@@ -1,0 +1,17 @@
+export struct ViewComponentItem {
+    id: string,
+    type: string,
+    x: length,
+    y: length,
+    width: length,
+    height: length,
+    color: color,
+    color_str: string,
+    text: string,
+    tag_id: string,
+    locked: bool,
+    visible: bool,
+    // Animation/State properties
+    value_num: float, // For gauge/tank
+    state_bool: bool, // For pump/valve status
+}

@@ -1,0 +1,66 @@
+{
+  "id": "e0e0e0e0-e0e0-e0e0-e0e0-e0e0e0e0e0e0",
+  "name": "Test Project",
+  "description": "A test project",
+  "version": "1.0.0",
+  "devices": [
+    {
+      "id": "d0d0d0d0-d0d0-d0d0-d0d0-d0d0d0d0d0d0",
+      "name": "SimDevice",
+      "description": "Simulation Device",
+      "protocol": {
+        "type": "Simulation"
+      },
+      "tags": [
+        {
+          "id": "t0t0t0t0-t0t0-t0t0-t0t0-t0t0t0t0t0t0",
+          "name": "SimTag1",
+          "address": "SIM001",
+          "data_type": "Float64",
+          "access_mode": "ReadWrite",
+          "description": "Simulated Tag",
+          "scaling": null
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s0s0s0s0-s0s0-s0s0-s0s0-s0s0s0s0s0s0",
+      "name": "Main Scene",
+      "width": 800,
+      "height": 600,
+      "content": "[{\"id\":\"c1\",\"type\":\"text\",\"x\":100,\"y\":100,\"width\":200,\"height\":50,\"color\":\"black\",\"text\":\"Hello World\",\"tag_id\":\"t0t0t0t0-t0t0-t0t0-t0t0-t0t0t0t0t0t0\",\"visible\":true}]"
+    }
+  ],
+  "users": [
+    {
+      "id": "u0u0u0u0-u0u0-u0u0-u0u0-u0u0u0u0u0u0",
+      "username": "admin",
+      "password_hash": "admin",
+      "role": "Admin",
+      "enabled": true
+    }
+  ],
+  "alarm_rules": [
+    {
+        "id": "a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0",
+        "name": "HighTemp",
+        "tag_id": "t0t0t0t0-t0t0-t0t0-t0t0-t0t0t0t0t0t0",
+        "level": "Warning",
+        "condition": { "High": 80.0 },
+        "message": "High Temperature Warning",
+        "enabled": true,
+        "delay_seconds": 0,
+        "auto_ack": false
+    }
+  ],
+  "auth_policy": {
+    "require_login": true,
+    "auto_login_user": null,
+    "session_timeout": 60
+  },
+  "created_at": "2024-01-01T00:00:00Z",
+  "updated_at": "2024-01-01T00:00:00Z"
+}

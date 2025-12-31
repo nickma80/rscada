@@ -1,0 +1,293 @@
+import { Button, VerticalBox, HorizontalBox, StandardTableView, LineEdit, ScrollView, ComboBox } from "std-widgets.slint";
+import { MenuBar } from "MenuBar.slint";
+import { WelcomeView } from "views/WelcomeView.slint";
+import { ProjectDashboard } from "views/ProjectDashboard.slint";
+import { DevicesView } from "views/DevicesView.slint";
+import { TagsView } from "views/TagsView.slint";
+import { SceneView } from "views/SceneView.slint";
+import { AlarmsView } from "views/AlarmsView.slint";
+import { UsersView } from "views/UsersView.slint";
+import { SceneDesigner } from "designer/SceneDesigner.slint";
+import { StatusBar } from "StatusBar.slint";
+import { ComponentItem } from "designer/common.slint";
+
+export component AppWindow inherits Window {
+    title: "RScada-Editor: " + (root.project_name == "" ? "Untitled" : root.project_name);
+    preferred-width: 1024px;
+    preferred-height: 768px;
+    min-width: 800px;
+    min-height: 600px;
+
+    callback new_project();
+    callback open_project();
+    callback save_project();
+    callback publish_project();
+    callback run_project();
+    callback undo();
+    callback redo();
+    callback show_about();
+    callback go_dashboard();
+    callback go_devices();
+    callback go_tags();
+    callback go_views();
+    callback go_alarms();
+    callback go_users();
+    callback add_device();
+    
+    callback select_device_for_tags(int);
+    callback add_tag(int, string, string); // device_index, name, address
+    callback add_scene(string);
+    callback select_device_for_alarms(int);
+    callback add_alarm(int, int, string, string, string, string);
+    callback add_user(string, string, string);
+    
+    // View Designer Callbacks
+    callback open_scene_designer(int); // scene_index
+    callback add_component(string); // type
+    callback update_component(string, length, length, length, length, string, string); // id, x, y, w, h, color, text
+    callback save_current_scene();
+    callback select_component(string); // id
+    callback move_layer_up(int);
+    callback move_layer_down(int);
+    callback delete_component(string);
+    callback select_tag_for_component(int);
+    callback bring_layer_to_front(int);
+    callback send_layer_to_back(int);
+    callback duplicate_component(string);
+    callback select_tag_device_for_component(int);
+    callback align_center_h();
+    callback align_center_v();
+    callback align_left();
+    callback align_right();
+    callback align_top();
+    callback align_bottom();
+    
+    callback toggle_layer_lock(int);
+    callback toggle_layer_visible(int);
+
+    // Properties
+    in property <bool> has_project: false;
+    in property <int> total_tag_count: 0;
+    in property <string> status_text: "Ready";
+    in property <string> project_name: "Untitled";
+    in property <[[StandardListViewItem]]> device_rows: [];
+    in property <[[StandardListViewItem]]> scene_rows: [];
+    in property <[[StandardListViewItem]]> alarm_rows: [];
+    in property <[[StandardListViewItem]]> user_rows: [];
+    
+    // Tag View Properties
+    in property <[string]> device_combo_model: [];
+    in property <[[StandardListViewItem]]> tag_rows: [];
+    in-out property <int> current_device_combo_index: -1;
+    in property <[string]> alarm_device_combo_model: [];
+    in property <[string]> alarm_tag_combo_model: [];
+    in-out property <int> current_alarm_device_index: -1;
+    in-out property <int> current_alarm_tag_index: -1;
+    in property <[string]> alarm_level_model: ["info", "warning", "critical"];
+    in property <[string]> alarm_condition_model: ["HighHigh","High","Low","LowLow","Equal","NotEqual","True","False","Change"];
+    property <int> current_alarm_level_index: 0;
+    property <int> current_alarm_condition_index: 0;
+    
+    // With Project Opened
+    // View State: 0=Dashboard, 1=Devices, 2=Tags, 3=Views, 4=Alarms, 5=Users, 10=Designer
+    in-out property <int> current_view: 0;
+    
+    // Input buffers
+    property <string> new_tag_name: "";
+    property <string> new_tag_address: "";
+    property <string> new_scene_name: "";
+    property <string> new_alarm_name: "";
+    property <string> new_alarm_threshold: "";
+    
+    // Selection state
+    in-out property <int> selected_scene_index: -1;
+
+    // View Designer State
+    in property <[ComponentItem]> current_components: [];
+    in property <string> current_editing_scene_name: "";
+    in-out property <string> selected_component_id: "";
+    in-out property <string> selected_component_type: "";
+    in property <[string]> scene_tag_combo_model: [];
+    in property <int> current_scene_tag_index: -1;
+    in property <[string]> scene_tag_device_model: [];
+    in property <int> current_scene_tag_device_index: 0;
+
+    // Device editing
+    in-out property <int> current_device_row: -1;
+    in-out property <string> edit_device_name: "";
+    in-out property <string> edit_device_id: "";
+    in property <[string]> device_protocol_model: [];
+    in-out property <int> edit_device_protocol_index: 0;
+    callback update_device(int, string);
+    callback select_device(int);
+    callback update_device_protocol(int, int);
+    
+    // Properties for binding to right panel
+    property <length> prop_x: 0px;
+    property <length> prop_y: 0px;
+    property <length> prop_w: 0px;
+    property <length> prop_h: 0px;
+    property <string> prop_text: "";
+    property <color> prop_color: black;
+    property <string> prop_color_str: "black";
+
+    VerticalLayout {
+        MenuBar {
+            new_project => { root.new_project(); }
+            open_project => { root.open_project(); }
+            save_project => { root.save_project(); }
+            undo => { root.undo(); }
+            redo => { root.redo(); }
+            run_project => { root.run_project(); }
+            publish_project => { root.publish_project(); }
+            show_about => { root.show_about(); }
+            go_dashboard => { root.current_view = 0; }
+            go_devices => { root.current_view = 1; }
+            go_tags => { root.current_view = 2; }
+            go_views => { root.current_view = 3; }
+            go_alarms => { root.current_view = 4; }
+            go_users => { root.current_view = 5; }
+        }
+
+        HorizontalBox {
+            vertical-stretch: 1;
+            
+            // No Project Open - Welcome View
+            if !root.has_project : WelcomeView {
+                new_project => { root.new_project(); }
+                open_project => { root.open_project(); }
+            }
+
+            // Project Open - Main Layout (no sidebar)
+
+            // Main Content Area
+            if root.has_project : Rectangle {
+                background: white;
+                border-color: #cccccc;
+                border-width: 1px;
+                
+                // Dashboard (View 0)
+                if root.current_view == 0 : ProjectDashboard {
+                    device_count: root.device_rows.length;
+                    tag_count: root.total_tag_count;
+                    scene_count: root.scene_rows.length;
+                    alarm_count: root.alarm_rows.length;
+                    user_count: root.user_rows.length;
+                    navigate_to(idx) => { root.current_view = idx; }
+                }
+
+                if root.current_view == 1 : VerticalBox {
+                    DevicesView {
+                        device_rows: root.device_rows;
+                        current_row <=> root.current_device_row;
+                        edit_name <=> root.edit_device_name;
+                        edit_id <=> root.edit_device_id;
+                        protocol_model: root.device_protocol_model;
+                        edit_protocol_index <=> root.edit_device_protocol_index;
+                        add_device => { root.add_device(); }
+                        update_device(idx, name) => { root.update_device(idx, name); }
+                        select_device(idx) => { root.select_device(idx); }
+                        update_device_protocol(idx, proto_index) => { root.update_device_protocol(idx, proto_index); }
+                    }
+                }
+                
+                if root.current_view == 2 : VerticalBox {
+                    TagsView {
+                        device_combo_model: root.device_combo_model;
+                        current_device_combo_index <=> root.current_device_combo_index;
+                        tag_rows: root.tag_rows;
+                        new_tag_name <=> root.new_tag_name;
+                        new_tag_address <=> root.new_tag_address;
+                        select_device_for_tags(index) => { root.select_device_for_tags(index); }
+                        add_tag(device_index, name, address) => { root.add_tag(device_index, name, address); }
+                    }
+                }
+                
+                if root.current_view == 3 : VerticalBox {
+                    SceneView {
+                        scene_rows: root.scene_rows;
+                        selected_scene_index <=> root.selected_scene_index;
+                        new_scene_name <=> root.new_scene_name;
+                        add_scene(name) => { root.add_scene(name); }
+                        open_scene_designer(index) => { root.open_scene_designer(index); }
+                    }
+                }
+                
+                if root.current_view == 4 : VerticalBox {
+                    AlarmsView {
+                        alarm_device_combo_model: root.alarm_device_combo_model;
+                        current_alarm_device_index <=> root.current_alarm_device_index;
+                        alarm_tag_combo_model: root.alarm_tag_combo_model;
+                        current_alarm_tag_index <=> root.current_alarm_tag_index;
+                        alarm_level_model: root.alarm_level_model;
+                        alarm_condition_model: root.alarm_condition_model;
+                        current_alarm_level_index <=> root.current_alarm_level_index;
+                        current_alarm_condition_index <=> root.current_alarm_condition_index;
+                        new_alarm_name <=> root.new_alarm_name;
+                        new_alarm_threshold <=> root.new_alarm_threshold;
+                        alarm_rows: root.alarm_rows;
+                        select_device_for_alarms(index) => { root.select_device_for_alarms(index); }
+                        add_alarm(device_index, tag_index, name, level_str, cond_str, threshold_str) => { root.add_alarm(device_index, tag_index, name, level_str, cond_str, threshold_str); }
+                    }
+                }
+
+                if root.current_view == 5 : VerticalBox {
+                    UsersView {
+                        user_rows: root.user_rows;
+                        add_user(username, password, role) => { root.add_user(username, password, role); }
+                    }
+                }
+                
+                if root.current_view == 10 : VerticalBox {
+                    SceneDesigner {
+                        current_components: root.current_components;
+                        current_editing_scene_name: root.current_editing_scene_name;
+                        selected_component_id <=> root.selected_component_id;
+                        selected_component_type <=> root.selected_component_type;
+                        scene_tag_combo_model: root.scene_tag_combo_model;
+                        current_scene_tag_index: root.current_scene_tag_index;
+                        scene_tag_device_model: root.scene_tag_device_model;
+                        current_scene_tag_device_index: root.current_scene_tag_device_index;
+                        prop_x <=> root.prop_x;
+                        prop_y <=> root.prop_y;
+                        prop_w <=> root.prop_w;
+                        prop_h <=> root.prop_h;
+                        prop_text <=> root.prop_text;
+                        prop_color <=> root.prop_color;
+                        prop_color_str <=> root.prop_color_str;
+                        add_component(type) => { root.add_component(type); }
+                        update_component(id, x, y, w, h, color, text) => { root.update_component(id, x, y, w, h, color, text); }
+                        save_current_scene => { root.save_current_scene(); }
+                        select_component(id) => { root.select_component(id); }
+                        move_layer_up(i) => { root.move_layer_up(i); }
+                        move_layer_down(i) => { root.move_layer_down(i); }
+                        delete_component(id) => { root.delete_component(id); }
+                        select_tag_for_component(index) => { root.select_tag_for_component(index); }
+                        bring_layer_to_front(i) => { root.bring_layer_to_front(i); }
+                        send_layer_to_back(i) => { root.send_layer_to_back(i); }
+                        toggle_layer_lock(i) => { root.toggle_layer_lock(i); }
+                        toggle_layer_visible(i) => { root.toggle_layer_visible(i); }
+                        duplicate_component(id) => { root.duplicate_component(id); }
+                        select_tag_device_for_component(index) => { root.select_tag_device_for_component(index); }
+                        align_center_h => { root.align_center_h(); }
+                        align_center_v => { root.align_center_v(); }
+                        align_left => { root.align_left(); }
+                        align_right => { root.align_right(); }
+                        align_top => { root.align_top(); }
+                        align_bottom => { root.align_bottom(); }
+                        close_designer => { root.current_view = 3; }
+                    }
+                }
+
+                // Placeholder for others
+                if root.current_view >= 5 && root.current_view != 10 : Text {
+                    text: "Not implemented yet";
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        StatusBar { status_text: root.status_text; }
+    }
+}

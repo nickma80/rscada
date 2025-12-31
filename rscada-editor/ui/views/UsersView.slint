@@ -1,0 +1,63 @@
+import { Button, VerticalBox, HorizontalBox, StandardTableView, LineEdit, ComboBox, CheckBox } from "std-widgets.slint";
+
+export component UsersView inherits VerticalBox {
+    in property <[[StandardListViewItem]]> user_rows: [];
+    in property <[string]> roles_model: ["Operator", "Engineer", "Admin", "Supervisor"];
+    
+    // Input properties
+    in-out property <string> new_username: "";
+    in-out property <string> new_password: "";
+    in-out property <int> current_role_index: 0;
+    
+    callback add_user(string, string, string); // username, password, role
+
+    HorizontalBox {
+        alignment: start;
+        Text { text: "Users"; font-size: 18px; font-weight: 700; }
+    }
+
+    StandardTableView {
+        columns: [
+            { title: "Username" },
+            { title: "Role" },
+            { title: "Enabled" },
+            { title: "ID" },
+        ];
+        rows: root.user_rows;
+    }
+
+    HorizontalBox {
+        height: 30px;
+        Text { text: "New User: "; vertical-alignment: center; }
+        LineEdit { 
+            placeholder-text: "Username"; 
+            width: 150px; 
+            text <=> root.new_username;
+        }
+        LineEdit { 
+            placeholder-text: "Password"; 
+            width: 150px; 
+            input-type: password;
+            text <=> root.new_password;
+        }
+        ComboBox {
+            width: 120px;
+            model: root.roles_model;
+            current-index <=> root.current_role_index;
+        }
+        Button { 
+            text: "Add"; 
+            clicked => { 
+                if (root.new_username != "" && root.new_password != "") {
+                     root.add_user(
+                        root.new_username, 
+                        root.new_password, 
+                        root.roles_model[root.current_role_index]
+                    );
+                    root.new_username = "";
+                    root.new_password = "";
+                }
+            } 
+        }
+    }
+}

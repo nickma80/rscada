@@ -1,0 +1,12 @@
+import { HorizontalBox } from "std-widgets.slint";
+
+export component StatusBar inherits Rectangle {
+    height: 30px;
+    background: #e0e0e0;
+
+    in property <string> status_text: "";
+
+    HorizontalBox {
+        Text { text: root.status_text; vertical-alignment: center; }
+    }
+}

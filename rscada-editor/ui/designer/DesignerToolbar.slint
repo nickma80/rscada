@@ -1,0 +1,39 @@
+import { Button, HorizontalBox } from "std-widgets.slint";
+
+export component DesignerToolbar inherits Rectangle {
+    height: 48px;
+    background: #f0f0f0;
+    border-color: #ccc;
+    border-width: 1px;
+
+    callback save_scene();
+    callback close_designer();
+    
+    callback align_center_h();
+    callback align_center_v();
+    callback align_left();
+    callback align_right();
+    callback align_top();
+    callback align_bottom();
+
+    HorizontalBox {
+        alignment: start;
+        spacing: 5px;
+        padding: 5px;
+
+        Button { text: "Save Scene"; clicked => { root.save_scene(); } width: 100px; primary: true; }
+        Button { text: "Close"; clicked => { root.close_designer(); } width: 80px; }
+        
+        Rectangle { width: 20px; } // Spacer
+        Rectangle { width: 1px; background: #ccc; }
+        Rectangle { width: 20px; } // Spacer
+
+        Text { text: "Align:"; vertical-alignment: center; }
+        Button { text: "Left"; width: 50px; clicked => { root.align_left(); } }
+        Button { text: "Right"; width: 50px; clicked => { root.align_right(); } }
+        Button { text: "Top"; width: 50px; clicked => { root.align_top(); } }
+        Button { text: "Bottom"; width: 60px; clicked => { root.align_bottom(); } }
+        Button { text: "Center H"; width: 70px; clicked => { root.align_center_h(); } }
+        Button { text: "Center V"; width: 70px; clicked => { root.align_center_v(); } }
+    }
+}

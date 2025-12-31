@@ -1,0 +1,64 @@
+import { Button, VerticalBox, HorizontalBox, StandardTableView, LineEdit, ComboBox } from "std-widgets.slint";
+
+export component DevicesView inherits VerticalBox {
+    in property <[[StandardListViewItem]]> device_rows: [];
+    in-out property <int> current_row: -1;
+    in-out property <string> edit_name: "";
+    in-out property <string> edit_id: "";
+    in property <[string]> protocol_model: [];
+    in-out property <int> edit_protocol_index: 0;
+
+    callback add_device();
+    callback update_device(int, string);
+    callback select_device(int);
+    callback update_device_protocol(int, int);
+
+    HorizontalBox {
+        alignment: start;
+        spacing: 10px;
+        Text { text: "Devices"; font-size: 18px; font-weight: 700; vertical-alignment: center; }
+        Button { text: "Add Device"; clicked => { root.add_device(); } }
+    }
+
+    StandardTableView {
+        columns: [
+            { title: "Name" },
+            { title: "Protocol" },
+            { title: "ID" },
+        ];
+        rows: root.device_rows;
+        current-row <=> root.current_row;
+        current-row-changed(idx) => { root.select_device(idx); }
+    }
+
+    if root.current_row >= 0 : HorizontalBox {
+        alignment: start;
+        spacing: 10px;
+        Text { text: "Edit:"; vertical-alignment: center; font-weight: 700; }
+        
+        Text { text: "Name:"; vertical-alignment: center; }
+        LineEdit { 
+            width: 200px;
+            text <=> root.edit_name;
+        }
+
+        Text { text: "ID:"; vertical-alignment: center; }
+        Text { text: root.edit_id; vertical-alignment: center; color: #666; overflow: elide; width: 200px; }
+
+        Text { text: "Protocol:"; vertical-alignment: center; }
+        ComboBox {
+            width: 200px;
+            model: root.protocol_model;
+            current-index <=> root.edit_protocol_index;
+        }
+
+        Button {
+            text: "Update";
+            clicked => { root.update_device(root.current_row, root.edit_name); }
+        }
+        Button {
+            text: "Update Protocol";
+            clicked => { root.update_device_protocol(root.current_row, root.edit_protocol_index); }
+        }
+    }
+}

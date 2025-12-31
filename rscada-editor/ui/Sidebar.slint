@@ -1,0 +1,21 @@
+import { Button, VerticalBox } from "std-widgets.slint";
+
+export component Sidebar inherits Rectangle {
+    width: 200px;
+    background: #f0f0f0;
+    border-color: #cccccc;
+    border-width: 1px;
+
+    in-out property <int> current_view: 0;
+
+    VerticalBox {
+        alignment: start;
+        Text { text: "Project Explorer"; font-weight: 700; }
+        Button { text: "Dashboard"; clicked => { root.current_view = 0; } }
+        Button { text: "Devices"; clicked => { root.current_view = 1; } }
+        Button { text: "Tags"; clicked => { root.current_view = 2; } }
+        Button { text: "Views"; clicked => { root.current_view = 3; } }
+        Button { text: "Alarms"; clicked => { root.current_view = 4; } }
+        Button { text: "Users"; clicked => { root.current_view = 5; } }
+    }
+}

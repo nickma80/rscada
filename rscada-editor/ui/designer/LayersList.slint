@@ -1,0 +1,90 @@
+import { VerticalBox, HorizontalBox, Button } from "std-widgets.slint";
+import { ComponentItem } from "common.slint";
+
+export component LayersList inherits VerticalBox {
+    alignment: start;
+    spacing: 2px;
+
+    in property <[ComponentItem]> current_components: [];
+    in-out property <string> selected_component_id: "";
+    in-out property <string> selected_component_type: "";
+    in-out property <length> prop_x: 0px;
+    in-out property <length> prop_y: 0px;
+    in-out property <length> prop_w: 0px;
+    in-out property <length> prop_h: 0px;
+    in-out property <string> prop_text: "";
+    in-out property <color> prop_color: black;
+    in-out property <string> prop_color_str: "black";
+
+    callback move_layer_up(int);
+    callback move_layer_down(int);
+    callback bring_layer_to_front(int);
+    callback send_layer_to_back(int);
+    callback toggle_lock(int);
+    callback toggle_visible(int);
+
+    for item[i] in root.current_components : Rectangle {
+        height: 40px;
+        background: root.selected_component_id == item.id ? #e0efff : transparent;
+        border-radius: 4px;
+
+        TouchArea {
+            clicked => {
+                root.selected_component_id = item.id;
+                root.selected_component_type = item.type;
+                root.prop_x = item.x;
+                root.prop_y = item.y;
+                root.prop_w = item.width;
+                root.prop_h = item.height;
+                root.prop_text = item.text;
+                root.prop_color = item.color;
+                root.prop_color_str = item.color_str;
+            }
+        }
+
+        HorizontalBox {
+            padding-left: 3px;
+            spacing: 3px;
+            
+            // Visibility Toggle
+            Rectangle {
+                width: 28px;
+                border-radius: 2px;
+                border-width: 1px;
+                border-color: #ccc;
+                background: item.visible ? #fff : #eee;
+                Text { text: item.visible ? "V" : "-"; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                TouchArea { clicked => { root.toggle_visible(i); } }
+            }
+
+            // Lock Toggle
+            Rectangle {
+                width: 28px;
+                border-radius: 2px;
+                border-width: 1px;
+                border-color: #ccc;
+                background: item.locked ? #eee : #fff;
+                Text { text: item.locked ? "L" : "U"; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                TouchArea { clicked => { root.toggle_lock(i); } }
+            }
+
+            Text { 
+                text: item.type; 
+                color: #888; 
+                font-size: 10px;
+                vertical-alignment: center;
+                width: 40px;
+            }
+            Text { 
+                text: item.text != "" ? item.text : item.id; 
+                overflow: elide;
+                vertical-alignment: center;
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Button { text: "↑"; enabled: i > 0; clicked => { root.move_layer_up(i); } width: 28px; }
+            Button { text: "↓"; enabled: i < root.current_components.length - 1; clicked => { root.move_layer_down(i); } width: 28px; }
+            Button { text: "T"; enabled: i < root.current_components.length - 1; clicked => { root.bring_layer_to_front(i); } width: 28px; }
+            Button { text: "B"; enabled: i > 0; clicked => { root.send_layer_to_back(i); } width: 28px; }
+        }
+    }
+}

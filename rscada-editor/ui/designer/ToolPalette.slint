@@ -1,0 +1,28 @@
+import { VerticalBox, Button } from "std-widgets.slint";
+
+export component ToolPalette inherits VerticalBox {
+    alignment: start;
+    spacing: 5px;
+    padding: 10px;
+
+    callback add_component(string);
+
+    Text { text: "TOOLBOX"; font-size: 10px; color: #888; }
+
+    Text { text: "Basic"; font-weight: 700; font-size: 12px; }
+    Button { text: "Rectangle"; clicked => { root.add_component("rect"); } }
+    Button { text: "Circle"; clicked => { root.add_component("circle"); } }
+    Button { text: "Text"; clicked => { root.add_component("text"); } }
+
+    Rectangle { height: 10px; }
+
+    Text { text: "Controls"; font-weight: 700; font-size: 12px; }
+    Button { text: "Button"; clicked => { root.add_component("button"); } }
+    Button { text: "Gauge"; clicked => { root.add_component("gauge"); } }
+    Button { text: "Pipe"; clicked => { root.add_component("pipe"); } }
+    Button { text: "Pump"; clicked => { root.add_component("pump"); } }
+    Button { text: "Valve"; clicked => { root.add_component("valve"); } }
+    Button { text: "Image"; clicked => { root.add_component("image"); } }
+
+    Rectangle { vertical-stretch: 1; }
+}

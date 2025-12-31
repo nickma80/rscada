@@ -1,0 +1,174 @@
+import { Button, VerticalBox, HorizontalBox, ScrollView, LineEdit, ComboBox } from "std-widgets.slint";
+import { ComponentItem } from "common.slint";
+import { ToolPalette } from "ToolPalette.slint";
+import { LayersList } from "LayersList.slint";
+import { CanvasArea } from "CanvasArea.slint";
+import { PropertiesPanel } from "PropertiesPanel.slint";
+import { DesignerToolbar } from "DesignerToolbar.slint";
+
+export component SceneDesigner inherits VerticalBox {
+    spacing: 0px;
+
+    in property <[ComponentItem]> current_components: [];
+    in property <string> current_editing_scene_name: "";
+    in-out property <string> selected_component_id: "";
+    in-out property <string> selected_component_type: "";
+
+    in property <[string]> scene_tag_combo_model: [];
+    in property <int> current_scene_tag_index: -1;
+    in property <[string]> scene_tag_device_model: [];
+    in property <int> current_scene_tag_device_index: 0;
+
+    in-out property <length> prop_x: 0px;
+    in-out property <length> prop_y: 0px;
+    in-out property <length> prop_w: 0px;
+    in-out property <length> prop_h: 0px;
+    in-out property <string> prop_text: "";
+    in-out property <color> prop_color: black;
+    in-out property <string> prop_color_str: "black";
+
+    callback add_component(string);
+    callback update_component(string, length, length, length, length, string, string);
+    callback save_current_scene();
+    callback select_component(string);
+    callback move_layer_up(int);
+    callback move_layer_down(int);
+    callback delete_component(string);
+    callback select_tag_for_component(int);
+    callback bring_layer_to_front(int);
+    callback send_layer_to_back(int);
+    callback duplicate_component(string);
+    callback select_tag_device_for_component(int);
+    callback align_center_h();
+    callback align_center_v();
+    callback align_left();
+    callback align_right();
+    callback align_top();
+    callback align_bottom();
+    
+    callback toggle_layer_lock(int);
+    callback toggle_layer_visible(int);
+
+    callback close_designer();
+
+    DesignerToolbar {
+        save_scene => { root.save_current_scene(); }
+        close_designer => { root.close_designer(); }
+        align_center_h => { root.align_center_h(); }
+        align_center_v => { root.align_center_v(); }
+        align_left => { root.align_left(); }
+        align_right => { root.align_right(); }
+        align_top => { root.align_top(); }
+        align_bottom => { root.align_bottom(); }
+    }
+
+    HorizontalBox {
+        vertical-stretch: 1;
+        alignment: stretch;
+        spacing: 0px;
+        padding: 0px;
+
+        // Left Panel: ToolBox + Layers
+        Rectangle {
+            width: 280px;
+            background: #f8f8f8;
+            vertical-stretch: 1;
+            
+            VerticalBox {
+                alignment: stretch;
+                spacing: 5px;
+                padding: 10px;
+                
+                // Tool Palette (Top Half)
+                ScrollView {
+                    // vertical-stretch: 1;
+                    ToolPalette {
+                        add_component(type) => { root.add_component(type); }
+                    }
+                }
+                
+                Rectangle { height: 1px; background: #ddd; }
+
+                // Layers (Bottom Half)
+                VerticalBox {
+                    vertical-stretch: 1;
+                    spacing: 5px;
+                    padding: 0px;
+                    
+                    Text { text: "Layers"; font-weight: 700; font-size: 12px; }
+                    ScrollView {
+                        vertical-stretch: 1;
+                        LayersList {
+                            current_components: root.current_components;
+                            selected_component_id <=> root.selected_component_id;
+                            selected_component_type <=> root.selected_component_type;
+                            prop_x <=> root.prop_x;
+                            prop_y <=> root.prop_y;
+                            prop_w <=> root.prop_w;
+                            prop_h <=> root.prop_h;
+                            prop_text <=> root.prop_text;
+                            prop_color <=> root.prop_color;
+                            prop_color_str <=> root.prop_color_str;
+                            move_layer_up(i) => { root.move_layer_up(i); }
+                            move_layer_down(i) => { root.move_layer_down(i); }
+                            bring_layer_to_front(i) => { root.bring_layer_to_front(i); }
+                            send_layer_to_back(i) => { root.send_layer_to_back(i); }
+                            toggle_lock(i) => { root.toggle_layer_lock(i); }
+                            toggle_visible(i) => { root.toggle_layer_visible(i); }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Center Canvas
+        ScrollView {
+            vertical-stretch: 1;
+            horizontal-stretch: 1;
+            CanvasArea {
+                width: 100%;
+                height: 100%;
+                items: root.current_components;
+                selected_id <=> root.selected_component_id;
+                selected_type <=> root.selected_component_type;
+                prop_x <=> root.prop_x;
+                prop_y <=> root.prop_y;
+                prop_w <=> root.prop_w;
+                prop_h <=> root.prop_h;
+                prop_text <=> root.prop_text;
+                prop_color <=> root.prop_color;
+                prop_color_str <=> root.prop_color_str;
+                select_component(id) => { root.select_component(id); }
+                update_component_geometry(id, x, y, w, h) => {
+                     root.update_component(id, x, y, w, h, root.prop_color_str, root.prop_text);
+                }
+            }
+        }
+        // Right Properties
+        ScrollView {
+            width: 280px;
+            height: 100%;
+            vertical-stretch: 1;
+            PropertiesPanel {
+                selected_component_id <=> root.selected_component_id;
+                selected_component_type <=> root.selected_component_type;
+                prop_x <=> root.prop_x;
+                prop_y <=> root.prop_y;
+                prop_w <=> root.prop_w;
+                prop_h <=> root.prop_h;
+                prop_text <=> root.prop_text;
+                prop_color <=> root.prop_color;
+                prop_color_str <=> root.prop_color_str;
+                scene_tag_device_model: root.scene_tag_device_model;
+                current_scene_tag_device_index: root.current_scene_tag_device_index;
+                scene_tag_combo_model: root.scene_tag_combo_model;
+                current_scene_tag_index: root.current_scene_tag_index;
+                update_component(id, x, y, w, h, color, text) => { root.update_component(id, x, y, w, h, color, text); }
+                delete_component(id) => { root.delete_component(id); }
+                duplicate_component(id) => { root.duplicate_component(id); }
+                select_tag_device_for_component(index) => { root.select_tag_device_for_component(index); }
+                select_tag_for_component(index) => { root.select_tag_for_component(index); }
+            }
+        }
+    }
+}

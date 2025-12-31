@@ -1,0 +1,110 @@
+import { VerticalBox, HorizontalBox, GridBox } from "std-widgets.slint";
+
+component StatCard inherits Rectangle {
+    in property <string> title;
+    in property <int> count;
+    in property <image> icon;
+    in property <color> card_color: #f8f9fa;
+    callback clicked();
+
+    width: 200px;
+    height: 120px;
+    background: root.card_color;
+    border-radius: 8px;
+    border-color: #e9ecef;
+    border-width: 1px;
+    
+    // Hover effect
+    states [
+        hover when ta.has-hover: {
+            background: root.card_color.darker(5%);
+            border-color: #ced4da;
+        }
+    ]
+
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+        mouse-cursor: pointer;
+    }
+
+    VerticalBox {
+        alignment: center;
+        spacing: 5px;
+        Text { 
+            text: root.title; 
+            font-size: 16px; 
+            color: #6c757d; 
+            horizontal-alignment: center;
+        }
+        Text { 
+            text: root.count; 
+            font-size: 36px; 
+            font-weight: 700; 
+            color: #212529; 
+            horizontal-alignment: center;
+        }
+    }
+}
+
+export component ProjectDashboard inherits Rectangle {
+    background: white;
+    
+    in property <int> device_count: 0;
+    in property <int> tag_count: 0;
+    in property <int> scene_count: 0;
+    in property <int> alarm_count: 0;
+    in property <int> user_count: 0;
+    
+    callback navigate_to(int); // 1=Devices, 2=Tags, 3=Scenes, 4=Alarms, 5=Users
+
+    VerticalBox {
+        alignment: start;
+        spacing: 30px;
+        
+        Text { 
+            text: "Project Dashboard"; 
+            font-size: 24px; 
+            font-weight: 700;
+        }
+        
+        GridLayout {
+            spacing: 20px;
+            
+            Row {
+                StatCard {
+                    title: "Devices";
+                    count: root.device_count;
+                    clicked => { root.navigate_to(1); }
+                }
+                
+                StatCard {
+                    title: "Tags";
+                    count: root.tag_count;
+                    clicked => { root.navigate_to(2); }
+                }
+                
+                StatCard {
+                    title: "Scenes";
+                    count: root.scene_count;
+                    clicked => { root.navigate_to(3); }
+                }
+            }
+
+            Row {
+                StatCard {
+                    title: "Alarms";
+                    count: root.alarm_count;
+                    clicked => { root.navigate_to(4); }
+                }
+                
+                StatCard {
+                    title: "Users";
+                    count: root.user_count;
+                    clicked => { root.navigate_to(5); }
+                }
+            }
+        }
+        
+        Rectangle { vertical-stretch: 1; }
+    }
+}

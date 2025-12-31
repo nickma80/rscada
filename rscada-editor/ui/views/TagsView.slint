@@ -1,0 +1,55 @@
+import { Button, VerticalBox, HorizontalBox, StandardTableView, LineEdit, ComboBox } from "std-widgets.slint";
+
+export component TagsView inherits VerticalBox {
+    in property <[string]> device_combo_model: [];
+    in-out property <int> current_device_combo_index: -1;
+    in property <[[StandardListViewItem]]> tag_rows: [];
+    in-out property <string> new_tag_name: "";
+    in-out property <string> new_tag_address: "";
+    callback select_device_for_tags(int);
+    callback add_tag(int, string, string);
+
+    HorizontalBox {
+        alignment: start;
+        spacing: 10px;
+        Text { text: "Tags"; font-size: 18px; font-weight: 700; vertical-alignment: center; }
+        Text { text: "Select Device:"; vertical-alignment: center; }
+        ComboBox {
+            model: root.device_combo_model;
+            current-index <=> root.current_device_combo_index;
+            selected => { root.select_device_for_tags(self.current-index); }
+            width: 200px;
+        }
+    }
+    
+    HorizontalBox {
+         alignment: start;
+         spacing: 10px;
+         Text { text: "Name:"; vertical-alignment: center; }
+         LineEdit { 
+             width: 150px; 
+             text <=> root.new_tag_name;
+             placeholder-text: "Tag Name";
+         }
+         Text { text: "Address:"; vertical-alignment: center; }
+         LineEdit { 
+             width: 150px; 
+             text <=> root.new_tag_address;
+             placeholder-text: "Address";
+         }
+         Button { 
+             text: "Add Tag"; 
+             clicked => { root.add_tag(root.current_device_combo_index, root.new_tag_name, root.new_tag_address); }
+         }
+    }
+
+    StandardTableView {
+        columns: [
+            { title: "Name" },
+            { title: "Address" },
+            { title: "Type" },
+            { title: "Access" },
+        ];
+        rows: root.tag_rows;
+    }
+}

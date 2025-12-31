@@ -1,0 +1,88 @@
+import { Button, VerticalBox, HorizontalBox, StandardTableView, LineEdit, ComboBox } from "std-widgets.slint";
+
+export component AlarmsView inherits VerticalBox {
+    in property <[string]> alarm_device_combo_model: [];
+    in-out property <int> current_alarm_device_index: -1;
+    in property <[string]> alarm_tag_combo_model: [];
+    in-out property <int> current_alarm_tag_index: -1;
+    in property <[string]> alarm_level_model: ["info", "warning", "critical"];
+    in property <[string]> alarm_condition_model: ["HighHigh","High","Low","LowLow","Equal","NotEqual","True","False","Change"];
+    in-out property <int> current_alarm_level_index: 0;
+    in-out property <int> current_alarm_condition_index: 0;
+    in-out property <string> new_alarm_name: "";
+    in-out property <string> new_alarm_threshold: "";
+    in property <[[StandardListViewItem]]> alarm_rows: [];
+
+    callback select_device_for_alarms(int);
+    callback add_alarm(int, int, string, string, string, string);
+
+    HorizontalBox {
+        alignment: start;
+        spacing: 10px;
+        Text { text: "Alarms"; font-size: 18px; font-weight: 700; vertical-alignment: center; }
+        Text { text: "Device:"; vertical-alignment: center; }
+        ComboBox {
+            model: root.alarm_device_combo_model;
+            current-index <=> root.current_alarm_device_index;
+            selected => { root.select_device_for_alarms(self.current-index); }
+            width: 180px;
+        }
+        Text { text: "Tag:"; vertical-alignment: center; }
+        ComboBox {
+            model: root.alarm_tag_combo_model;
+            current-index <=> root.current_alarm_tag_index;
+            width: 180px;
+        }
+        Text { text: "Level:"; vertical-alignment: center; }
+        ComboBox {
+            model: root.alarm_level_model;
+            current-index <=> root.current_alarm_level_index;
+            width: 120px;
+        }
+        Text { text: "Condition:"; vertical-alignment: center; }
+        ComboBox {
+            model: root.alarm_condition_model;
+            current-index <=> root.current_alarm_condition_index;
+            width: 140px;
+        }
+    }
+    HorizontalBox {
+        alignment: start;
+        spacing: 10px;
+        Text { text: "Name:"; vertical-alignment: center; }
+        LineEdit { 
+            width: 200px; 
+            text <=> root.new_alarm_name;
+            placeholder-text: "Alarm Name";
+        }
+        Text { text: "Threshold:"; vertical-alignment: center; }
+        LineEdit { 
+            width: 120px; 
+            text <=> root.new_alarm_threshold;
+            placeholder-text: "Value";
+        }
+        Button { 
+            text: "Add Alarm"; 
+            clicked => { 
+                root.add_alarm(
+                    root.current_alarm_device_index, 
+                    root.current_alarm_tag_index, 
+                    root.new_alarm_name, 
+                    root.alarm_level_model[root.current_alarm_level_index], 
+                    root.alarm_condition_model[root.current_alarm_condition_index],
+                    root.new_alarm_threshold
+                ); 
+            } 
+        }
+    }
+    StandardTableView {
+        columns: [
+            { title: "Name" },
+            { title: "Tag" },
+            { title: "Level" },
+            { title: "Condition" },
+            { title: "Enabled" },
+        ];
+        rows: root.alarm_rows;
+    }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "rscada-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+async-trait = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+# surrealdb dependency might be needed if we use their types, or we can keep core agnostic.
+# For now, let's keep it agnostic or minimal.

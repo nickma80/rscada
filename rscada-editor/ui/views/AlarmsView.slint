@@ -15,6 +15,7 @@ export component AlarmsView inherits VerticalBox {
 
     callback select_device_for_alarms(int);
     callback add_alarm(int, int, string, string, string, string);
+    callback go_back();
 
     HorizontalBox {
         alignment: start;
@@ -74,6 +75,7 @@ export component AlarmsView inherits VerticalBox {
                 ); 
             } 
         }
+        Button { text: "Back"; clicked => { go_back(); } }
     }
     StandardTableView {
         columns: [

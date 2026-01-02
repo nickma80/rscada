@@ -2,8 +2,8 @@ import { Button, VerticalBox, HorizontalBox, StandardTableView, LineEdit, Scroll
 import { MenuBar } from "MenuBar.slint";
 import { WelcomeView } from "views/WelcomeView.slint";
 import { ProjectDashboard } from "views/ProjectDashboard.slint";
-import { DevicesView } from "views/DevicesView.slint";
-import { TagsView } from "views/TagsView.slint";
+import { DevicesView, DeviceInfo } from "views/DevicesView.slint";
+import { TagsView, TagInfo } from "views/TagsView.slint";
 import { SceneView } from "views/SceneView.slint";
 import { AlarmsView } from "views/AlarmsView.slint";
 import { UsersView } from "views/UsersView.slint";
@@ -18,6 +18,7 @@ export component AppWindow inherits Window {
     min-width: 800px;
     min-height: 600px;
 
+    //menus
     callback new_project();
     callback open_project();
     callback save_project();
@@ -26,20 +27,30 @@ export component AppWindow inherits Window {
     callback undo();
     callback redo();
     callback show_about();
-    callback go_dashboard();
-    callback go_devices();
-    callback go_tags();
-    callback go_views();
-    callback go_alarms();
-    callback go_users();
-    callback add_device();
     
-    callback select_device_for_tags(int);
-    callback add_tag(int, string, string); // device_index, name, address
+    //dashboard
+
+    // Device View
+    in property <[DeviceInfo]> project_devices: [];
+    in-out property <int> current_device_row: -1;
+    in property <[string]> device_protocol_model: [];
+    callback add_device();
+    callback update_device(string, string, string, int, bool);
+    callback delete_device(string);
+
+    //Tag View
+    
+    
+    callback get_device_tags(string);
+    callback add_tag(string, TagInfo);
+    callback update_tag(string, TagInfo);
+    callback delete_tag(string, string);
     callback add_scene(string);
     callback select_device_for_alarms(int);
     callback add_alarm(int, int, string, string, string, string);
     callback add_user(string, string, string);
+    callback update_user(string, string, string, string);
+    callback update_project_info(string, string);
     
     // View Designer Callbacks
     callback open_scene_designer(int); // scene_index
@@ -70,16 +81,18 @@ export component AppWindow inherits Window {
     in property <int> total_tag_count: 0;
     in property <string> status_text: "Ready";
     in property <string> project_name: "Untitled";
-    in property <[[StandardListViewItem]]> device_rows: [];
+    in property <string> project_description: "";
+    
     in property <[[StandardListViewItem]]> scene_rows: [];
     in property <[[StandardListViewItem]]> alarm_rows: [];
     in property <[[StandardListViewItem]]> user_rows: [];
     
     // Tag View Properties
-    in property <[string]> device_combo_model: [];
-    in property <[[StandardListViewItem]]> tag_rows: [];
+    in property <[string]> project_device_names: [];
+    in property <[string]> project_device_ids: [];
+    in property <[TagInfo]> tags: [];
     in-out property <int> current_device_combo_index: -1;
-    in property <[string]> alarm_device_combo_model: [];
+    // in property <[string]> alarm_device_combo_model: [];
     in property <[string]> alarm_tag_combo_model: [];
     in-out property <int> current_alarm_device_index: -1;
     in-out property <int> current_alarm_tag_index: -1;
@@ -93,8 +106,8 @@ export component AppWindow inherits Window {
     in-out property <int> current_view: 0;
     
     // Input buffers
-    property <string> new_tag_name: "";
-    property <string> new_tag_address: "";
+    // property <string> new_tag_name: "";
+    // property <string> new_tag_address: "";
     property <string> new_scene_name: "";
     property <string> new_alarm_name: "";
     property <string> new_alarm_threshold: "";
@@ -111,25 +124,15 @@ export component AppWindow inherits Window {
     in property <int> current_scene_tag_index: -1;
     in property <[string]> scene_tag_device_model: [];
     in property <int> current_scene_tag_device_index: 0;
-
-    // Device editing
-    in-out property <int> current_device_row: -1;
-    in-out property <string> edit_device_name: "";
-    in-out property <string> edit_device_id: "";
-    in property <[string]> device_protocol_model: [];
-    in-out property <int> edit_device_protocol_index: 0;
-    callback update_device(int, string);
-    callback select_device(int);
-    callback update_device_protocol(int, int);
     
     // Properties for binding to right panel
-    property <length> prop_x: 0px;
-    property <length> prop_y: 0px;
-    property <length> prop_w: 0px;
-    property <length> prop_h: 0px;
-    property <string> prop_text: "";
-    property <color> prop_color: black;
-    property <string> prop_color_str: "black";
+    in-out property <length> prop_x: 0px;
+    in-out property <length> prop_y: 0px;
+    in-out property <length> prop_w: 0px;
+    in-out property <length> prop_h: 0px;
+    in-out property <string> prop_text: "";
+    in-out property <color> prop_color: black;
+    in-out property <string> prop_color_str: "black";
 
     VerticalLayout {
         MenuBar {
@@ -157,49 +160,51 @@ export component AppWindow inherits Window {
                 new_project => { root.new_project(); }
                 open_project => { root.open_project(); }
             }
-
-            // Project Open - Main Layout (no sidebar)
-
+            //With Project Opened
             // Main Content Area
             if root.has_project : Rectangle {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
                 background: white;
                 border-color: #cccccc;
                 border-width: 1px;
                 
                 // Dashboard (View 0)
                 if root.current_view == 0 : ProjectDashboard {
-                    device_count: root.device_rows.length;
+                    device_count: root.project_devices.length;
                     tag_count: root.total_tag_count;
                     scene_count: root.scene_rows.length;
                     alarm_count: root.alarm_rows.length;
                     user_count: root.user_rows.length;
+                    project_name: root.project_name;
+                    project_description: root.project_description;
                     navigate_to(idx) => { root.current_view = idx; }
+                    update_project_info(name, desc) => { root.update_project_info(name, desc); }
                 }
 
                 if root.current_view == 1 : VerticalBox {
                     DevicesView {
-                        device_rows: root.device_rows;
+                        devices: root.project_devices;
                         current_row <=> root.current_device_row;
-                        edit_name <=> root.edit_device_name;
-                        edit_id <=> root.edit_device_id;
                         protocol_model: root.device_protocol_model;
-                        edit_protocol_index <=> root.edit_device_protocol_index;
                         add_device => { root.add_device(); }
-                        update_device(idx, name) => { root.update_device(idx, name); }
-                        select_device(idx) => { root.select_device(idx); }
-                        update_device_protocol(idx, proto_index) => { root.update_device_protocol(idx, proto_index); }
+                        go_back => { root.current_view = 0; }
+                        update_device(id, name, desc, proto_index, enabled) => { root.update_device(id, name, desc, proto_index, enabled); }
+                        delete_device(id) => { root.delete_device(id); }
                     }
                 }
                 
                 if root.current_view == 2 : VerticalBox {
                     TagsView {
-                        device_combo_model: root.device_combo_model;
+                        device_combo_model: root.project_device_names;
+                        device_ids: root.project_device_ids;
                         current_device_combo_index <=> root.current_device_combo_index;
-                        tag_rows: root.tag_rows;
-                        new_tag_name <=> root.new_tag_name;
-                        new_tag_address <=> root.new_tag_address;
-                        select_device_for_tags(index) => { root.select_device_for_tags(index); }
-                        add_tag(device_index, name, address) => { root.add_tag(device_index, name, address); }
+                        tags: root.tags;
+                        get_device_tags(id) => { root.get_device_tags(id); }
+                        add_tag(id, info) => { root.add_tag(id, info); }
+                        update_tag(id, info) => { root.update_tag(id, info); }
+                        delete_tag(device_id, tag_id) => { root.delete_tag(device_id, tag_id); }
+                        go_back => { root.current_view = 0; }
                     }
                 }
                 
@@ -210,12 +215,13 @@ export component AppWindow inherits Window {
                         new_scene_name <=> root.new_scene_name;
                         add_scene(name) => { root.add_scene(name); }
                         open_scene_designer(index) => { root.open_scene_designer(index); }
+                        go_back => { root.current_view = 0; }
                     }
                 }
                 
                 if root.current_view == 4 : VerticalBox {
                     AlarmsView {
-                        alarm_device_combo_model: root.alarm_device_combo_model;
+                        alarm_device_combo_model: root.project_device_names;
                         current_alarm_device_index <=> root.current_alarm_device_index;
                         alarm_tag_combo_model: root.alarm_tag_combo_model;
                         current_alarm_tag_index <=> root.current_alarm_tag_index;
@@ -228,6 +234,7 @@ export component AppWindow inherits Window {
                         alarm_rows: root.alarm_rows;
                         select_device_for_alarms(index) => { root.select_device_for_alarms(index); }
                         add_alarm(device_index, tag_index, name, level_str, cond_str, threshold_str) => { root.add_alarm(device_index, tag_index, name, level_str, cond_str, threshold_str); }
+                        go_back => { root.current_view = 0; }
                     }
                 }
 
@@ -235,6 +242,8 @@ export component AppWindow inherits Window {
                     UsersView {
                         user_rows: root.user_rows;
                         add_user(username, password, role) => { root.add_user(username, password, role); }
+                        update_user(id, username, password, role) => { root.update_user(id, username, password, role); }
+                        go_back => { root.current_view = 0; }
                     }
                 }
                 
@@ -280,7 +289,7 @@ export component AppWindow inherits Window {
                 }
 
                 // Placeholder for others
-                if root.current_view >= 5 && root.current_view != 10 : Text {
+                if root.current_view > 5 && root.current_view != 10 : Text {
                     text: "Not implemented yet";
                     horizontal-alignment: center;
                     vertical-alignment: center;

@@ -37,35 +37,35 @@ export component PropertiesPanel inherits Rectangle {
                 HorizontalBox { 
                     spacing: 4px;
                     Text { text: "X:"; vertical-alignment: center; } 
-                    LineEdit { text: root.prop_x / 1px; edited => { root.prop_x = self.text.to-float() * 1px; } } 
+                    LineEdit { text: root.prop_x / 1px; edited => { root.prop_x = self.text.to-float() * 1px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } 
                     Button { text: "-"; width: 24px; clicked => { root.prop_x = root.prop_x - 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                     Button { text: "+"; width: 24px; clicked => { root.prop_x = root.prop_x + 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                 }
                 HorizontalBox { 
                     spacing: 4px;
                     Text { text: "Y:"; vertical-alignment: center; } 
-                    LineEdit { text: root.prop_y / 1px; edited => { root.prop_y = self.text.to-float() * 1px; } } 
+                    LineEdit { text: root.prop_y / 1px; edited => { root.prop_y = self.text.to-float() * 1px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } 
                     Button { text: "-"; width: 24px; clicked => { root.prop_y = root.prop_y - 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                     Button { text: "+"; width: 24px; clicked => { root.prop_y = root.prop_y + 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                 }
                 HorizontalBox { 
                     spacing: 4px;
                     Text { text: "W:"; vertical-alignment: center; } 
-                    LineEdit { text: root.prop_w / 1px; edited => { root.prop_w = self.text.to-float() * 1px; } } 
+                    LineEdit { text: root.prop_w / 1px; edited => { root.prop_w = self.text.to-float() * 1px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } 
                     Button { text: "-"; width: 24px; clicked => { root.prop_w = root.prop_w - 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                     Button { text: "+"; width: 24px; clicked => { root.prop_w = root.prop_w + 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                 }
                 HorizontalBox { 
                     spacing: 4px;
                     Text { text: "H:"; vertical-alignment: center; } 
-                    LineEdit { text: root.prop_h / 1px; edited => { root.prop_h = self.text.to-float() * 1px; } } 
+                    LineEdit { text: root.prop_h / 1px; edited => { root.prop_h = self.text.to-float() * 1px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } 
                     Button { text: "-"; width: 24px; clicked => { root.prop_h = root.prop_h - 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                     Button { text: "+"; width: 24px; clicked => { root.prop_h = root.prop_h + 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                 }
                 
                 if root.selected_component_type == "text" || root.selected_component_type == "button" : VerticalBox {
                     Text { text: "Text Properties"; font-weight: 700; }
-                    HorizontalBox { Text { text: "Content:"; vertical-alignment: center; } LineEdit { text: root.prop_text; edited => { root.prop_text = self.text; } } }
+                    HorizontalBox { Text { text: "Content:"; vertical-alignment: center; } LineEdit { text: root.prop_text; edited => { root.prop_text = self.text; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } }
                 }
                 
                 if root.selected_component_type == "rect" || root.selected_component_type == "circle" || root.selected_component_type == "gauge" : VerticalBox {
@@ -76,11 +76,11 @@ export component PropertiesPanel inherits Rectangle {
                     }
                     HorizontalBox {
                         spacing: 5px;
-                        Rectangle { width: 16px; height: 16px; background: #ff0000; TouchArea { clicked => { root.prop_color = #ff0000; root.prop_color_str = "red"; } } }
-                        Rectangle { width: 16px; height: 16px; background: #00ff00; TouchArea { clicked => { root.prop_color = #00ff00; root.prop_color_str = "green"; } } }
-                        Rectangle { width: 16px; height: 16px; background: #0000ff; TouchArea { clicked => { root.prop_color = #0000ff; root.prop_color_str = "blue"; } } }
-                        Rectangle { width: 16px; height: 16px; background: #000000; TouchArea { clicked => { root.prop_color = #000000; root.prop_color_str = "black"; } } }
-                        Rectangle { width: 16px; height: 16px; background: #ffffff; border-width: 1px; border-color: #ccc; TouchArea { clicked => { root.prop_color = #ffffff; root.prop_color_str = "white"; } } }
+                        Rectangle { width: 16px; height: 16px; background: #ff0000; TouchArea { clicked => { root.prop_color = #ff0000; root.prop_color_str = "red"; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } }
+                        Rectangle { width: 16px; height: 16px; background: #00ff00; TouchArea { clicked => { root.prop_color = #00ff00; root.prop_color_str = "green"; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } }
+                        Rectangle { width: 16px; height: 16px; background: #0000ff; TouchArea { clicked => { root.prop_color = #0000ff; root.prop_color_str = "blue"; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } }
+                        Rectangle { width: 16px; height: 16px; background: #000000; TouchArea { clicked => { root.prop_color = #000000; root.prop_color_str = "black"; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } }
+                        Rectangle { width: 16px; height: 16px; background: #ffffff; border-width: 1px; border-color: #ccc; TouchArea { clicked => { root.prop_color = #ffffff; root.prop_color_str = "white"; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } }
                     }
                 }
 

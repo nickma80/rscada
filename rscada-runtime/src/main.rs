@@ -3,10 +3,10 @@ pub mod app;
 pub mod engine;
 
 use engine::RuntimeEngine;
-use rscada_core::domain::project::Project;
+// use rscada_core::domain::project::Project; // Unused
 use std::path::Path;
-use tokio::fs;
-use tracing::{info, warn, error};
+// use tokio::fs; // Unused
+use tracing::{info, error}; // Removed warn
 use std::sync::Arc;
 use slint::{ModelRc, VecModel, SharedString, ComponentHandle, StandardListViewItem, Model};
 use rscada_core::domain::acquisition::Value;
@@ -157,51 +157,15 @@ async fn main() -> anyhow::Result<()> {
 
     // Load Devices List
     let mut device_rows = Vec::new();
-    // Keep a copy of project devices for selection handling
-    let project_devices = Arc::new(project.devices.clone());
-    
     for device in &project.devices {
         let row_data = vec![
             StandardListViewItem::from(SharedString::from(device.name.clone())),
+            StandardListViewItem::from(SharedString::from(format!("{:?}", device.protocol))),
+            StandardListViewItem::from(SharedString::from(if device.enabled { "Enabled" } else { "Disabled" })),
         ];
         device_rows.push(ModelRc::new(VecModel::from(row_data)));
     }
     ui.set_device_rows(ModelRc::new(VecModel::from(device_rows)));
-
-    // Handle Device Selection
-    {
-        let ui_handle = ui.as_weak();
-        let devices = project_devices.clone();
-        ui.on_select_device(move |index| {
-            if let Some(ui) = ui_handle.upgrade() {
-                if index >= 0 && (index as usize) < devices.len() {
-                    let device = &devices[index as usize];
-                    ui.set_selected_device_name(SharedString::from(device.name.clone()));
-                    ui.set_selected_device_protocol(SharedString::from(format!("{:?}", device.protocol)));
-                    ui.set_selected_device_status(SharedString::from(if device.enabled { "Enabled" } else { "Disabled" }));
-                    
-                    // Populate Tags
-                    let mut tag_rows = Vec::new();
-                    for tag in &device.tags {
-                        let row_data = vec![
-                            StandardListViewItem::from(SharedString::from(tag.name.clone())),
-                            StandardListViewItem::from(SharedString::from(tag.address.clone())),
-                            StandardListViewItem::from(SharedString::from("-")), // Value
-                            StandardListViewItem::from(SharedString::from("Good")), // Quality
-                            StandardListViewItem::from(SharedString::from("-")), // Timestamp
-                        ];
-                        tag_rows.push(ModelRc::new(VecModel::from(row_data)));
-                    }
-                    ui.set_selected_device_tags(ModelRc::new(VecModel::from(tag_rows)));
-                } else {
-                    ui.set_selected_device_name("".into());
-                    ui.set_selected_device_protocol("".into());
-                    ui.set_selected_device_status("".into());
-                    ui.set_selected_device_tags(ModelRc::new(VecModel::from(Vec::new())));
-                }
-            }
-        });
-    }
 
     // Load Alarms List
     let mut alarm_rows = Vec::new();
@@ -223,36 +187,17 @@ async fn main() -> anyhow::Result<()> {
     
     let engine = Arc::new(engine);
     let engine_clone = engine.clone();
-    let devices_for_update = project_devices.clone();
 
     tokio::spawn(async move {
-        engine_clone.start(move |device_id, values| {
+        engine_clone.start(move |_device_id, values| {
              let ui_handle = ui_handle.clone();
-             let devices = devices_for_update.clone();
              let _ = slint::invoke_from_event_loop(move || {
                  if let Some(ui) = ui_handle.upgrade() {
-                     // Check if this device is selected
-                     let selected_idx = ui.get_selected_device_index();
-                     let mut update_tags = false;
-                     if selected_idx >= 0 && (selected_idx as usize) < devices.len() {
-                         let selected_device = &devices[selected_idx as usize];
-                         if selected_device.id == device_id {
-                             update_tags = true;
-                         }
-                     }
-
+                     // Update View Components
                      let mut view_items: Vec<ViewComponentItem> = ui.get_view_items().iter().collect();
                      let mut view_changed = false;
                      
-                     // Get current tag rows if we need to update them
-                     let mut tag_rows: Vec<ModelRc<StandardListViewItem>> = if update_tags {
-                        ui.get_selected_device_tags().iter().collect()
-                     } else {
-                        Vec::new()
-                     };
-
-                     for (tag, tv) in &values {
-                         // Update View Components
+                     for (tag, tv) in values {
                          let tag_id_str = tag.id.to_string();
                          let val_display = match &tv.value {
                              Value::Bool(b) => b.to_string(),
@@ -295,43 +240,6 @@ async fn main() -> anyhow::Result<()> {
                                 }
                             }
                         }
-
-                        // Update Tag List if this device is selected
-                        if update_tags {
-                            // First pass just to verify we can find things? 
-                            // Actually we do the update in the second pass block below.
-                            // So this block inside the loop is redundant if we do it later.
-                            // But wait, the previous code had logic here.
-                            // Let's remove the unused loop/logic here to avoid warnings and confusion.
-                        }
-                     }
-                     
-                     // Second pass for tag updates to avoid borrow issues
-                     if update_tags {
-                         for (tag, tv) in &values {
-                             let val_display = match &tv.value {
-                                 Value::Bool(b) => b.to_string(),
-                                 Value::Int64(i) => i.to_string(),
-                                 Value::UInt64(u) => u.to_string(),
-                                 Value::Float64(f) => format!("{:.2}", f),
-                                 Value::String(s) => s.clone(),
-                                 Value::Null => "null".to_string(),
-                             };
-                             
-                             for i in 0..tag_rows.len() {
-                                 let row_model = &tag_rows[i];
-                                 let row_vec: Vec<StandardListViewItem> = row_model.iter().collect();
-                                 if row_vec[0].text == tag.name.as_str() {
-                                     let mut new_row = row_vec.clone();
-                                     new_row[2] = StandardListViewItem::from(SharedString::from(val_display.clone()));
-                                     new_row[3] = StandardListViewItem::from(SharedString::from(format!("{:?}", tv.quality)));
-                                     new_row[4] = StandardListViewItem::from(SharedString::from(tv.timestamp.format("%H:%M:%S").to_string()));
-                                     tag_rows[i] = ModelRc::new(VecModel::from(new_row));
-                                     break; 
-                                 }
-                             }
-                         }
-                         ui.set_selected_device_tags(ModelRc::new(VecModel::from(tag_rows)));
                      }
                      
                      if view_changed {
@@ -347,3 +255,4 @@ async fn main() -> anyhow::Result<()> {
 
     Ok(())
 }
+

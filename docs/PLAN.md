@@ -80,12 +80,12 @@
 **目标**：实现运行时登录认证、多角色权限控制及更丰富的连接能力。
 
 ### 3.1 身份认证 (Runtime)
-- [ ] **认证服务 (AuthService)**：
+- [x] **认证服务 (AuthService)**：
     - 实现 `login` (基于 `user` 表)。
     - 处理 `AuthPolicy`：判断是否需要登录/自动登录。
-- [ ] **登录 UI**：
+- [x] **登录 UI**：
     - Runtime 启动/加载工程后的登录弹窗。
-- [ ] **角色权限 (RBAC)**：
+- [x] **角色权限 (RBAC)**：
     - 实现 Operator, Engineer, Admin, Supervisor 四种角色。
     - 权限检查拦截器。
 

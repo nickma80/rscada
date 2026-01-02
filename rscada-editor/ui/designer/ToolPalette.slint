@@ -1,28 +1,44 @@
-import { VerticalBox, Button } from "std-widgets.slint";
+import { Button, ScrollView } from "std-widgets.slint";
 
-export component ToolPalette inherits VerticalBox {
-    alignment: start;
-    spacing: 5px;
-    padding: 10px;
-
+export component ToolPalette inherits Rectangle {
     callback add_component(string);
 
-    Text { text: "TOOLBOX"; font-size: 10px; color: #888; }
+    ScrollView {
+        width: 100%;
+        height: 100%;
+        VerticalLayout {
+            alignment: start;
+            spacing: 5px;
+            padding: 10px;
 
-    Text { text: "Basic"; font-weight: 700; font-size: 12px; }
-    Button { text: "Rectangle"; clicked => { root.add_component("rect"); } }
-    Button { text: "Circle"; clicked => { root.add_component("circle"); } }
-    Button { text: "Text"; clicked => { root.add_component("text"); } }
+            Text { text: "TOOLBOX"; font-size: 10px; color: #888; }
 
-    Rectangle { height: 10px; }
+            Text { text: "Basic"; font-weight: 700; font-size: 12px; }
+            Button { text: "Rectangle"; clicked => { root.add_component("rect"); } }
+            Button { text: "Circle"; clicked => { root.add_component("circle"); } }
+            Button { text: "Text"; clicked => { root.add_component("text"); } }
 
-    Text { text: "Controls"; font-weight: 700; font-size: 12px; }
-    Button { text: "Button"; clicked => { root.add_component("button"); } }
-    Button { text: "Gauge"; clicked => { root.add_component("gauge"); } }
-    Button { text: "Pipe"; clicked => { root.add_component("pipe"); } }
-    Button { text: "Pump"; clicked => { root.add_component("pump"); } }
-    Button { text: "Valve"; clicked => { root.add_component("valve"); } }
-    Button { text: "Image"; clicked => { root.add_component("image"); } }
+            Rectangle { height: 10px; }
 
-    Rectangle { vertical-stretch: 1; }
+            Text { text: "Controls"; font-weight: 700; font-size: 12px; }
+            Button { text: "Button"; clicked => { root.add_component("button"); } }
+            Button { text: "Gauge"; clicked => { root.add_component("gauge"); } }
+            Button { text: "Pipe"; clicked => { root.add_component("pipe"); } }
+            Button { text: "Pump"; clicked => { root.add_component("pump"); } }
+            Button { text: "Valve"; clicked => { root.add_component("valve"); } }
+            Button { text: "Image"; clicked => { root.add_component("image"); } }
+
+            Rectangle { height: 10px; }
+
+            Text { text: "FUXA Symbols"; font-weight: 700; font-size: 12px; }
+            Button { text: "Tank"; clicked => { root.add_component("fuxa_tank"); } }
+            Button { text: "Pump"; clicked => { root.add_component("fuxa_pump"); } }
+            Button { text: "Fan"; clicked => { root.add_component("fuxa_fan"); } }
+            Button { text: "Valve"; clicked => { root.add_component("fuxa_valve"); } }
+            Button { text: "Motor"; clicked => { root.add_component("fuxa_motor"); } }
+            Button { text: "Filter"; clicked => { root.add_component("fuxa_filter"); } }
+            Button { text: "Exchanger"; clicked => { root.add_component("fuxa_exchanger"); } }
+            Button { text: "Feeder"; clicked => { root.add_component("fuxa_feeder"); } }
+        }
+    }
 }

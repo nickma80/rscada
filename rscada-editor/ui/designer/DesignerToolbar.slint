@@ -15,6 +15,8 @@ export component DesignerToolbar inherits Rectangle {
     callback align_right();
     callback align_top();
     callback align_bottom();
+    
+    callback toggle_layers();
 
     HorizontalBox {
         alignment: start;
@@ -22,6 +24,7 @@ export component DesignerToolbar inherits Rectangle {
         padding: 5px;
 
         Button { text: "Save Scene"; clicked => { root.save_scene(); } width: 100px; primary: true; }
+        Button { text: "Layers"; clicked => { root.toggle_layers(); } width: 80px; }
         Button { text: "Close"; clicked => { root.close_designer(); } width: 80px; }
         
         Rectangle { width: 20px; } // Spacer

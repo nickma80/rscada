@@ -1,0 +1,99 @@
+import { VerticalBox, HorizontalBox, Button, ScrollView } from "std-widgets.slint";
+import { ComponentItem } from "common.slint";
+import { LayersList } from "LayersList.slint";
+
+export component LayersWindow inherits Rectangle {
+    in-out property <length> window-x: 0px;
+    in-out property <length> window-y: 0px;
+    callback close_window();
+    
+    // LayersList props passthrough
+    in property <[ComponentItem]> current_components: [];
+    in-out property <string> selected_component_id: "";
+    in-out property <string> selected_component_type: "";
+    in-out property <length> prop_x: 0px;
+    in-out property <length> prop_y: 0px;
+    in-out property <length> prop_w: 0px;
+    in-out property <length> prop_h: 0px;
+    in-out property <string> prop_text: "";
+    in-out property <color> prop_color: black;
+    in-out property <string> prop_color_str: "black";
+
+    callback move_layer_up(int);
+    callback move_layer_down(int);
+    callback bring_layer_to_front(int);
+    callback send_layer_to_back(int);
+    callback toggle_lock(int);
+    callback toggle_visible(int);
+
+    x: root.window-x;
+    y: root.window-y;
+    width: 300px;
+    height: 400px;
+    background: white;
+    border-color: #ccc;
+    border-width: 1px;
+    border-radius: 4px;
+    drop-shadow-blur: 10px;
+    drop-shadow-color: rgba(0,0,0,0.2);
+    drop-shadow-offset-x: 2px;
+    drop-shadow-offset-y: 2px;
+
+    VerticalLayout {
+        padding: 0px;
+        spacing: 0px;
+        
+        // Header
+        Rectangle {
+            vertical-stretch: 0;
+            height: 30px;
+            background: #e0e0e0;
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+
+            HorizontalBox {
+                padding: 5px;
+                Text { text: "Layers"; font-weight: 700; vertical-alignment: center; }
+                Rectangle { horizontal-stretch: 1; }
+                TouchArea {
+                    width: 20px;
+                    height: 20px;
+                    clicked => { root.close_window(); }
+                    Text { text: "X"; font-weight: 700; color: #555; vertical-alignment: center; horizontal-alignment: center; }
+                }
+            }
+
+            // Drag Area
+            TouchArea {
+                width: parent.width - 30px; // Leave space for close button
+                height: 100%;
+                mouse-cursor: move;
+                moved => {
+                    root.window-x += self.mouse-x - self.pressed-x;
+                    root.window-y += self.mouse-y - self.pressed-y;
+                }
+            }
+        }
+
+        // Content
+        LayersList {
+            vertical-stretch: 1;
+            current_components: root.current_components;
+                selected_component_id <=> root.selected_component_id;
+                selected_component_type <=> root.selected_component_type;
+                prop_x <=> root.prop_x;
+                prop_y <=> root.prop_y;
+                prop_w <=> root.prop_w;
+                prop_h <=> root.prop_h;
+                prop_text <=> root.prop_text;
+                prop_color <=> root.prop_color;
+                prop_color_str <=> root.prop_color_str;
+                move_layer_up(i) => { root.move_layer_up(i); }
+                move_layer_down(i) => { root.move_layer_down(i); }
+                bring_layer_to_front(i) => { root.bring_layer_to_front(i); }
+                send_layer_to_back(i) => { root.send_layer_to_back(i); }
+                toggle_lock(i) => { root.toggle_lock(i); }
+                toggle_visible(i) => { root.toggle_visible(i); }
+            }
+    }
+}

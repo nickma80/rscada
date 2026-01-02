@@ -114,6 +114,55 @@ export component CanvasArea inherits Rectangle {
                 border-color: #ccc;
                 Text { text: "IMG"; color: #888; vertical-alignment: center; horizontal-alignment: center; }
             }
+
+            if item.type == "fuxa_tank" : Image {
+                source: @image-url("../../assets/tank.svg");
+                width: parent.width;
+                height: parent.height;
+                colorize: item.color;
+            }
+             if item.type == "fuxa_pump" : Image {
+                source: @image-url("../../assets/pump.svg");
+                width: parent.width;
+                height: parent.height;
+                colorize: item.color;
+            }
+             if item.type == "fuxa_fan" : Image {
+                source: @image-url("../../assets/fan.svg");
+                width: parent.width;
+                height: parent.height;
+                colorize: item.color;
+            }
+             if item.type == "fuxa_valve" : Image {
+                source: @image-url("../../assets/valve.svg");
+                width: parent.width;
+                height: parent.height;
+                colorize: item.color;
+            }
+             if item.type == "fuxa_motor" : Image {
+                source: @image-url("../../assets/motor.svg");
+                width: parent.width;
+                height: parent.height;
+                colorize: item.color;
+            }
+             if item.type == "fuxa_filter" : Image {
+                source: @image-url("../../assets/filter.svg");
+                width: parent.width;
+                height: parent.height;
+                colorize: item.color;
+            }
+             if item.type == "fuxa_exchanger" : Image {
+                source: @image-url("../../assets/exchanger.svg");
+                width: parent.width;
+                height: parent.height;
+                colorize: item.color;
+            }
+             if item.type == "fuxa_feeder" : Image {
+                source: @image-url("../../assets/feeder.svg");
+                width: parent.width;
+                height: parent.height;
+                colorize: item.color;
+            }
             
             // Binding Indicator
             if item.tag_id != "" : Rectangle {

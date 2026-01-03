@@ -12,6 +12,45 @@ pub struct Device {
     pub enabled: bool,
 }
 
+impl Device {
+    pub fn new(name: String) -> Self {
+        Self {
+            id: Uuid::new_v4(),
+            name,
+            description: None,
+            protocol: ProtocolConfig::Simulation,
+            tags: Vec::new(),
+            enabled: true,
+        }
+    }
+
+    pub fn add_tag(&mut self, tag: Tag) {
+        self.tags.push(tag);
+    }
+
+    pub fn remove_tag(&mut self, tag_id: Uuid) -> Option<Tag> {
+        if let Some(pos) = self.tags.iter().position(|t| t.id == tag_id) {
+            Some(self.tags.remove(pos))
+        } else {
+            None
+        }
+    }
+
+    pub fn update_tag(&mut self, tag_id: Uuid, name: String, address: String, data_type: DataType, access_mode: AccessMode, description: Option<String>, scaling: Option<Scaling>) -> Option<&Tag> {
+        if let Some(tag) = self.tags.iter_mut().find(|t| t.id == tag_id) {
+            tag.name = name;
+            tag.address = address;
+            tag.data_type = data_type;
+            tag.access_mode = access_mode;
+            tag.description = description;
+            tag.scaling = scaling;
+            Some(tag)
+        } else {
+            None
+        }
+    }
+}
+
 /// 协议配置枚举
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "type", content = "config")]

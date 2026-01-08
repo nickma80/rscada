@@ -1,0 +1,324 @@
+import { DeviceItem, AlarmItem, RecipeItem, RecipeParam } from "./components/data.slint";
+import { HMIPage } from "./pages/hmi.slint";
+import { DevicesPage } from "./pages/devices.slint";
+import { AlarmsPage } from "./pages/alarms.slint";
+import { RecipesPage } from "./pages/recipes.slint";
+import { ParamsPage } from "./pages/params.slint";
+
+// ======== 运行时布局 ========
+export component MainLayout inherits Rectangle {
+    in property <string> active-page: "hmi";
+    in property <string> current-time: "00:00:00";
+    in property <string> current-date: "2024-01-01";
+    in property <[DeviceItem]> devices;
+    in property <[AlarmItem]> alarms;
+    in property <[RecipeItem]> recipes;
+    in property <[RecipeParam]> recipe-params;
+    
+    callback navigate(string);
+    callback logout-clicked();
+    
+    background: #0f172a;
+    
+    VerticalLayout {
+        // 顶部导航栏
+        Rectangle {
+            height: 65px;
+            background: #1e293b;
+            
+            VerticalLayout {
+                Rectangle {
+                    height: 64px;
+                    background: #1e293b;
+                    
+                    HorizontalLayout {
+                        padding: 16px;
+                        spacing: 16px;
+                        
+                        // Logo 区域
+                        HorizontalLayout {
+                            width: 300px;
+                            spacing: 12px;
+                            
+                            Rectangle {
+                                width: 40px;
+                                height: 40px;
+                                background: #2563eb;
+                                border-radius: 8px;
+                                
+                                Text {
+                                    text: "⚡";
+                                    font-size: 24px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            
+                            VerticalLayout {
+                                Text {
+                                    text: "Factory SCADA Runtime";
+                                    font-size: 18px;
+                                    font-weight: 700;
+                                    color: white;
+                                }
+                                Text {
+                                    text: "Line: Main_A • User: Operator_01";
+                                    font-size: 11px;
+                                    color: #94a3b8;
+                                }
+                            }
+                        }
+                        
+                        // 导航按钮
+                        HorizontalLayout {
+                            spacing: 4px;
+                            alignment: center;
+                            
+                            nav_btn_hmi := Rectangle {
+                                width: 120px;
+                                height: 40px;
+                                background: active-page == "hmi" ? #2563eb : (nav_touch_hmi.has-hover ? #334155 : transparent);
+                                border-radius: 8px;
+                                
+                                nav_touch_hmi := TouchArea {
+                                    clicked => {
+                                        root.navigate("hmi");
+                                    }
+                                }
+                                
+                                Text {
+                                    text: "📊 HMI 监控";
+                                    font-size: 13px;
+                                    font-weight: 500;
+                                    color: white;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            
+                            nav_btn_devices := Rectangle {
+                                width: 120px;
+                                height: 40px;
+                                background: active-page == "devices" ? #2563eb : (nav_touch_devices.has-hover ? #334155 : transparent);
+                                border-radius: 8px;
+                                
+                                nav_touch_devices := TouchArea {
+                                    clicked => {
+                                        root.navigate("devices");
+                                    }
+                                }
+                                
+                                Text {
+                                    text: "🖥️ 设备状态";
+                                    font-size: 13px;
+                                    font-weight: 500;
+                                    color: white;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            
+                            nav_btn_alarms := Rectangle {
+                                width: 120px;
+                                height: 40px;
+                                background: active-page == "alarms" ? #2563eb : (nav_touch_alarms.has-hover ? #334155 : transparent);
+                                border-radius: 8px;
+                                
+                                nav_touch_alarms := TouchArea {
+                                    clicked => {
+                                        root.navigate("alarms");
+                                    }
+                                }
+                                
+                                Text {
+                                    text: "⚠️ 历史报警";
+                                    font-size: 13px;
+                                    font-weight: 500;
+                                    color: white;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            
+                            nav_btn_recipes := Rectangle {
+                                width: 120px;
+                                height: 40px;
+                                background: active-page == "recipes" ? #2563eb : (nav_touch_recipes.has-hover ? #334155 : transparent);
+                                border-radius: 8px;
+                                
+                                nav_touch_recipes := TouchArea {
+                                    clicked => {
+                                        root.navigate("recipes");
+                                    }
+                                }
+                                
+                                Text {
+                                    text: "📝 配方管理";
+                                    font-size: 13px;
+                                    font-weight: 500;
+                                    color: white;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            
+                            nav_btn_params := Rectangle {
+                                width: 120px;
+                                height: 40px;
+                                background: active-page == "params" ? #2563eb : (nav_touch_params.has-hover ? #334155 : transparent);
+                                border-radius: 8px;
+                                
+                                nav_touch_params := TouchArea {
+                                    clicked => {
+                                        root.navigate("params");
+                                    }
+                                }
+                                
+                                Text {
+                                    text: "⚙️ 参数配置";
+                                    font-size: 13px;
+                                    font-weight: 500;
+                                    color: white;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        
+                        // 时钟和退出
+                        HorizontalLayout {
+                            spacing: 16px;
+                            alignment: end;
+                            
+                            VerticalLayout {
+                                alignment: center;
+                                
+                                Text {
+                                    text: current-time;
+                                    font-size: 18px;
+                                    font-weight: 500;
+                                    color: white;
+                                    horizontal-alignment: right;
+                                }
+                                Text {
+                                    text: current-date;
+                                    font-size: 11px;
+                                    color: #94a3b8;
+                                    horizontal-alignment: right;
+                                }
+                            }
+                            
+                            logout_btn := Rectangle {
+                                width: 40px;
+                                height: 40px;
+                                background: logout_touch.has-hover ? #dc2626 : #334155;
+                                border-radius: 20px;
+                                
+                                logout_touch := TouchArea {
+                                    clicked => {
+                                        root.logout-clicked();
+                                    }
+                                }
+                                
+                                Text {
+                                    text: "🚪";
+                                    font-size: 20px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                Rectangle {
+                    height: 1px;
+                    background: #334155;
+                }
+            }
+        }
+        
+        // 主内容区域
+        content_area := Rectangle {
+            background: #0f172a;
+            
+            if active-page == "hmi": HMIPage {
+            }
+            if active-page == "devices": DevicesPage {
+                devices: root.devices;
+            }
+            if active-page == "alarms": AlarmsPage {
+                alarms: root.alarms;
+            }
+            if active-page == "recipes": RecipesPage { 
+                recipes: root.recipes;
+                recipe-params: root.recipe-params;
+            }
+            if active-page == "params": ParamsPage {
+            }
+        }
+        
+        // 底部状态栏
+        Rectangle {
+            height: 1px;
+            background: #334155;
+        }
+        
+        Rectangle {
+            height: 32px;
+            background: #1e293b;
+            
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 16px;
+                
+                HorizontalLayout {
+                    spacing: 16px;
+                    
+                    HorizontalLayout {
+                        spacing: 6px;
+                        
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            background: #22c55e;
+                            border-radius: 4px;
+                        }
+                        Text {
+                            text: "System Ready";
+                            font-size: 11px;
+                            color: #94a3b8;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        spacing: 6px;
+                        
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            background: #22c55e;
+                            border-radius: 4px;
+                        }
+                        Text {
+                            text: "DB Connection: OK";
+                            font-size: 11px;
+                            color: #94a3b8;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+                
+                Text {
+                    text: "Pixel SCADA v2.0.1 (Build 2405)";
+                    font-size: 11px;
+                    color: #64748b;
+                    horizontal-alignment: right;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}

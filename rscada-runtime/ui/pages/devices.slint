@@ -1,0 +1,42 @@
+import { DeviceItem, AlarmItem, RecipeItem, RecipeParam } from "../components/data.slint";
+import { DevicesItemComponent } from "../components/device_component.slint";
+
+// ======== Devices（设备状态）页面 ========
+export component DevicesPage inherits Rectangle {
+    in property <[DeviceItem]> devices;
+    private property <int> cols: Math.max(1, Math.floor((self.width - 40px) / 324px));
+    
+    background: #0f172a;
+    
+    VerticalLayout {
+        padding: 32px;
+        spacing: 24px;
+        
+        HorizontalLayout {
+            Text {
+                text: "🖥️ 系统通信状态";
+                font-size: 24px;
+                font-weight: 700;
+                color: white;
+            }
+        }
+        
+        VerticalLayout {
+            spacing: 24px;
+            // 计算需要的行数
+            for r[i] in ((devices.length + cols - 1) / cols): HorizontalLayout {
+                spacing: 24px;
+
+                for c in cols : DevicesItemComponent {
+                    private property <int> index: i * cols + c;
+                    device: devices[index];
+                    width: 300px;
+                    height: 200px;
+                    visible: index < devices.length;
+                }
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+    }
+}

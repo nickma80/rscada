@@ -10,6 +10,39 @@ pub static DB: OnceCell<Arc<Surreal<Any>>> = OnceCell::new();
 pub struct DatabaseClient;
 
 impl DatabaseClient {
+    pub async fn init(config: &rscada_core::domain::storage::StorageConfig) -> Result<Arc<Surreal<Any>>> {
+        let db = match config {
+            rscada_core::domain::storage::StorageConfig::Embedded { file_path } => {
+                if file_path == ":memory:" || file_path.is_empty() {
+                    connect("mem://").await?
+                } else {
+                    if let Some(parent) = std::path::Path::new(file_path).parent() {
+                        if !parent.exists() {
+                            std::fs::create_dir_all(parent)?;
+                        }
+                    }
+                    connect(format!("surrealkv://{}", file_path)).await?
+                }
+            },
+            rscada_core::domain::storage::StorageConfig::Service { endpoint, username, password, namespace, database } => {
+                let db = connect(endpoint).await?;
+                if let (Some(u), Some(p)) = (username, password) {
+                    db.signin(surrealdb::opt::auth::Root { username: u, password: p }).await?;
+                }
+                db.use_ns(namespace).use_db(database).await?;
+                db
+            }
+        };
+
+        if let rscada_core::domain::storage::StorageConfig::Embedded { .. } = config {
+            db.use_ns("rscada").use_db("core").await?;
+        }
+
+        let db_arc = Arc::new(db);
+        DB.set(db_arc.clone()).map_err(|_| anyhow::anyhow!("Database already initialized"))?;
+        Self::define_schema(&db_arc).await?;
+        Ok(db_arc)
+    }
     // pub async fn init(config: &StorageConfig) -> Result<Arc<Surreal<Any>>> {
     //     let db = match config {
     //         StorageConfig::Embedded { file_path } => {

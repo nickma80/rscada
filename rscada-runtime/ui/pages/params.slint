@@ -1,0 +1,267 @@
+import { DeviceItem, AlarmItem, RecipeItem, RecipeParam } from "../components/data.slint";
+
+// ======== Params（参数配置）页面 ========
+export component ParamsPage inherits Rectangle {
+    background: #0f172a;
+    
+    VerticalLayout {
+        padding: 32px;
+        spacing: 24px;
+        
+        Text {
+            text: "⚙️ 参数配置";
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            horizontal-alignment: center;
+        }
+        
+        Rectangle {
+            width: 100%;
+            height: 1px;
+            background: #334155;
+        }
+        
+        HorizontalLayout {
+            spacing: 32px;
+            
+            // 参数列表
+            VerticalLayout {
+                width: 400px;
+                spacing: 16px;
+                
+                Text {
+                    text: "系统参数";
+                    font-size: 20px;
+                    font-weight: 600;
+                    color: white;
+                }
+                
+                Rectangle {
+                    height: 50px;
+                    background: #1e293b;
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: #334155;
+                    
+                    HorizontalLayout {
+                        padding: 12px;
+                        
+                        Text {
+                            text: "采样频率";
+                            font-size: 14px;
+                            color: #94a3b8;
+                            vertical-alignment: center;
+                        }
+                        
+                        HorizontalLayout {
+                            alignment: end;
+                            
+                            Text {
+                                text: "100";
+                                font-size: 16px;
+                                font-weight: 700;
+                                color: white;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: "Hz";
+                                font-size: 12px;
+                                color: #64748b;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+                
+                Rectangle {
+                    height: 50px;
+                    background: #1e293b;
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: #334155;
+                    
+                    HorizontalLayout {
+                        padding: 12px;
+                        
+                        Text {
+                            text: "报警阈值";
+                            font-size: 14px;
+                            color: #94a3b8;
+                            vertical-alignment: center;
+                        }
+                        
+                        HorizontalLayout {
+                            alignment: end;
+                            
+                            Text {
+                                text: "85";
+                                font-size: 16px;
+                                font-weight: 700;
+                                color: white;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: "%";
+                                font-size: 12px;
+                                color: #64748b;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+                
+                Rectangle {
+                    height: 50px;
+                    background: #1e293b;
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: #334155;
+                    
+                    HorizontalLayout {
+                        padding: 12px;
+                        
+                        Text {
+                            text: "数据保存周期";
+                            font-size: 14px;
+                            color: #94a3b8;
+                            vertical-alignment: center;
+                        }
+                        
+                        HorizontalLayout {
+                            alignment: end;
+                            
+                            Text {
+                                text: "30";
+                                font-size: 16px;
+                                font-weight: 700;
+                                color: white;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: "天";
+                                font-size: 12px;
+                                color: #64748b;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // 参数编辑区域
+            VerticalLayout {
+                spacing: 16px;
+                
+                Text {
+                    text: "参数编辑";
+                    font-size: 20px;
+                    font-weight: 600;
+                    color: white;
+                }
+                
+                Rectangle {
+                    width: 500px;
+                    height: 300px;
+                    background: #1e293b;
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: #334155;
+                    
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        
+                        HorizontalLayout {
+                            spacing: 8px;
+                            
+                            Text {
+                                text: "参数名称:";
+                                font-size: 14px;
+                                color: #94a3b8;
+                                vertical-alignment: center;
+                            }
+                            TextInput {
+                                text: "采样频率";
+                                font-size: 14px;
+                                color: white;
+                                height: 36px;
+                                
+                                Rectangle {
+                                    background: #0f172a;
+                                    border-radius: 6px;
+                                    border-width: 1px;
+                                    border-color: #334155;
+                                }
+                            }
+                        }
+                        
+                        HorizontalLayout {
+                            spacing: 8px;
+                            
+                            Text {
+                                text: "参数值:";
+                                font-size: 14px;
+                                color: #94a3b8;
+                                vertical-alignment: center;
+                            }
+                            TextInput {
+                                text: "100";
+                                font-size: 14px;
+                                color: white;
+                                height: 36px;
+                                
+                                Rectangle {
+                                    background: #0f172a;
+                                    border-radius: 6px;
+                                    border-width: 1px;
+                                    border-color: #334155;
+                                }
+                            }
+                        }
+                        
+                        HorizontalLayout {
+                            spacing: 8px;
+                            
+                            Text {
+                                text: "单位:";
+                                font-size: 14px;
+                                color: #94a3b8;
+                                vertical-alignment: center;
+                            }
+                            TextInput {
+                                text: "Hz";
+                                font-size: 14px;
+                                color: white;
+                                height: 36px;
+                                
+                                Rectangle {
+                                    background: #0f172a;
+                                    border-radius: 6px;
+                                    border-width: 1px;
+                                    border-color: #334155;
+                                }
+                            }
+                        }
+                        
+                        Rectangle {
+                            height: 40px;
+                            background: #2563eb;
+                            border-radius: 6px;
+                            
+                            Text {
+                                text: "保存更改";
+                                font-size: 14px;
+                                font-weight: 600;
+                                color: white;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Rectangle { vertical-stretch: 1; }
+    }
+}

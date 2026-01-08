@@ -1,0 +1,189 @@
+import { DeviceItem, AlarmItem, RecipeItem, RecipeParam } from "../components/data.slint";
+
+// ======== Alarms（历史报警）页面 ========
+export component AlarmsPage inherits Rectangle {
+    in property <[AlarmItem]> alarms;
+
+    background: #0f172a;
+    
+    VerticalLayout {
+        padding: 32px;
+        spacing: 24px;
+        
+        Text {
+            text: "⚠️ 历史报警记录";
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        Rectangle {
+            background: #1e293b;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: #334155;
+            
+            VerticalLayout {
+                // 表头
+                Rectangle {
+                    height: 48px;
+                    background: #0f172a;
+                    
+                    HorizontalLayout {
+                        padding-left: 24px;
+                        padding-right: 24px;
+                        spacing: 16px;
+                        
+                        Text {
+                            width: 180px;
+                            text: "TIME";
+                            font-size: 11px;
+                            font-weight: 600;
+                            color: #94a3b8;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            width: 100px;
+                            text: "LEVEL";
+                            font-size: 11px;
+                            font-weight: 600;
+                            color: #94a3b8;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            width: 80px;
+                            text: "STATUS";
+                            font-size: 11px;
+                            font-weight: 600;
+                            color: #94a3b8;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            width: 150px;
+                            text: "TAG";
+                            font-size: 11px;
+                            font-weight: 600;
+                            color: #94a3b8;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "MESSAGE";
+                            font-size: 11px;
+                            font-weight: 600;
+                            color: #94a3b8;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+                
+                // 分隔线
+                Rectangle {
+                    height: 1px;
+                    background: #334155;
+                }
+                
+                // 数据行
+                VerticalLayout {
+                    spacing: 0px;
+                    for alarm in alarms: Rectangle {
+                        height: 56px;
+                        
+                        HorizontalLayout {
+                            height: parent.height;
+                            padding-left: 24px;
+                            padding-right: 24px;
+                            spacing: 16px;
+                            
+                            Text {
+                                width: 180px;
+                                text: alarm.time;
+                                font-size: 13px;
+                                color: #cbd5e1;
+                                vertical-alignment: center;
+                            }
+                            
+                            Rectangle {
+                                width: 100px;
+                                height: parent.height;
+                                
+                                Rectangle {
+                                    width: 90px;
+                                    height: 24px;
+                                    // x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+                                    background: alarm.level == "critical" ? rgba(239, 68, 68, 0.2) : 
+                                               (alarm.level == "warning" ? rgba(234, 179, 8, 0.2) : rgba(59, 130, 246, 0.2));
+                                    border-radius: 4px;
+                                    border-width: 1px;
+                                    border-color: alarm.level == "critical" ? #dc2626 : 
+                                                 (alarm.level == "warning" ? #eab308 : #3b82f6);
+                                    
+                                    Text {
+                                        text: alarm.level == "critical" ? "CRIT" : 
+                                              (alarm.level == "warning" ? "WARN" : "INFO");
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                        color: alarm.level == "critical" ? #ef4444 : 
+                                               (alarm.level == "warning" ? #eab308 : #3b82f6);
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                            
+                            Text {
+                                width: 80px;
+                                text: alarm.status == "active" ? "ACT" : 
+                                      (alarm.status == "ack" ? "ACK" : "CLR");
+                                font-size: 13px;
+                                font-weight: 700;
+                                color: alarm.status == "active" ? #ef4444 : 
+                                       (alarm.status == "ack" ? #eab308 : #22c55e);
+                                vertical-alignment: center;
+                            }
+                            
+                            Text {
+                                width: 150px;
+                                text: alarm.tag;
+                                font-size: 13px;
+                                color: #cbd5e1;
+                                vertical-alignment: center;
+                            }
+                            
+                            Text {
+                                text: alarm.message;
+                                font-size: 14px;
+                                font-weight: 500;
+                                color: white;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+                
+                // 底部分页
+                Rectangle {
+                    height: 1px;
+                    background: #334155;
+                }
+                
+                Rectangle {
+                    height: 48px;
+                    
+                    HorizontalLayout {
+                        padding-left: 24px;
+                        padding-right: 24px;
+                        
+                        Text {
+                            text: "Showing 4 of 128 events";
+                            font-size: 11px;
+                            color: #64748b;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }  
+        }
+        Rectangle { vertical-stretch: 1; }
+    }
+}

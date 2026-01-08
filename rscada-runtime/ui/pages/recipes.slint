@@ -1,0 +1,245 @@
+import { DeviceItem, AlarmItem, RecipeItem, RecipeParam } from "../components/data.slint";
+
+// ======== Recipes（配方管理）页面 ========
+export component RecipesPage inherits Rectangle {
+    in property <[RecipeItem]> recipes;
+    in property <[RecipeParam]> recipe-params;
+    
+    background: #0f172a;
+    
+    HorizontalLayout {
+        padding: 32px;
+        spacing: 32px;
+        
+        // 左侧配方列表
+        VerticalLayout {
+            width: 300px;
+            spacing: 16px;
+            
+            Text {
+                text: "📝 配方管理与执行";
+                font-size: 24px;
+                font-weight: 700;
+                color: white;
+            }
+            
+            Rectangle {
+                background: #1e293b;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: #334155;
+                
+                VerticalLayout {
+                    Rectangle {
+                        height: 48px;
+                        background: rgba(15, 23, 42, 0.5);
+                        
+                        Text {
+                            text: "可用配方列表";
+                            font-size: 14px;
+                            font-weight: 700;
+                            color: #cbd5e1;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    Rectangle {
+                        height: 1px;
+                        background: #334155;
+                    }
+                    
+                    VerticalLayout {
+                        padding: 8px;
+                        spacing: 8px;
+                        
+                        for recipe in recipes: Rectangle {
+                            height: 56px;
+                            background: recipe.is_active ? rgba(37, 99, 235, 0.2) : transparent;
+                            border-radius: 8px;
+                            border-width: recipe.is_active ? 1px : 0px;
+                            border-color: #3b82f6;
+                            
+                            HorizontalLayout {
+                                padding: 16px;
+                                spacing: 12px;
+                                
+                                Text {
+                                    text: "📄";
+                                    font-size: 20px;
+                                    vertical-alignment: center;
+                                }
+                                
+                                Text {
+                                    text: recipe.name;
+                                    font-size: 14px;
+                                    color: recipe.is_active ? white : #cbd5e1;
+                                    vertical-alignment: center;
+                                }
+                                
+                                if recipe.is_active: Rectangle {
+                                    width: 20px;
+                                    height: 20px;
+                                    
+                                    Text {
+                                        text: "✓";
+                                        font-size: 16px;
+                                        color: #3b82f6;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Rectangle { vertical-stretch: 1; }
+        }
+        
+        // 右侧参数详情
+        VerticalLayout {
+            spacing: 24px;
+            
+            Rectangle {
+                height: 60px;
+                background: #1e293b;
+                border-radius: 8px;
+                border-width: 1px;
+                border-color: #334155;
+                
+                HorizontalLayout {
+                    padding: 16px;
+                    spacing: 16px;
+                    alignment: center;
+                    
+                    Text {
+                        text: "Active Recipe:";
+                        font-size: 13px;
+                        color: #94a3b8;
+                    }
+                    Text {
+                        text: "Product_Type_A";
+                        font-size: 14px;
+                        font-weight: 700;
+                        color: #22c55e;
+                    }
+                    Rectangle {
+                        height: 24px;
+                        background: rgba(34, 197, 94, 0.2);
+                        border-radius: 4px;
+                        border-width: 1px;
+                        border-color: rgba(34, 197, 94, 0.3);
+                        
+                        Text {
+                            text: "RUNNING";
+                            font-size: 11px;
+                            font-weight: 700;
+                            color: #22c55e;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+            
+            Rectangle {
+                background: #1e293b;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: #334155;
+                
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 24px;
+                    
+                    HorizontalLayout {
+                        Text {
+                            text: "参数预览: Product_Type_A";
+                            font-size: 18px;
+                            font-weight: 700;
+                            color: white;
+                        }
+                        
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: end;
+                            
+                            Rectangle {
+                                width: 100px;
+                                height: 36px;
+                                background: #334155;
+                                border-radius: 8px;
+                                
+                                Text {
+                                    text: "📤 上载";
+                                    font-size: 13px;
+                                    color: white;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            
+                            Rectangle {
+                                width: 100px;
+                                height: 36px;
+                                background: #2563eb;
+                                border-radius: 8px;
+                                
+                                Text {
+                                    text: "📥 下发";
+                                    font-size: 13px;
+                                    font-weight: 700;
+                                    color: white;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                    
+                    VerticalLayout {
+                        spacing: 16px;
+                        for param in recipe-params: Rectangle {
+                            height: 60px;
+                            background: rgba(15, 23, 42, 0.5);
+                            border-radius: 8px;
+                            border-width: 1px;
+                            border-color: #334155;
+                            
+                            HorizontalLayout {
+                                padding: 16px;
+                                
+                                Text {
+                                    text: param.label;
+                                    font-size: 14px;
+                                    color: #94a3b8;
+                                    vertical-alignment: center;
+                                }
+                                
+                                HorizontalLayout {
+                                    alignment: end;
+                                    spacing: 4px;
+                                    
+                                    Text {
+                                        text: round(param.value);
+                                        font-size: 18px;
+                                        font-weight: 700;
+                                        color: white;
+                                        vertical-alignment: center;
+                                    }
+                                    Text {
+                                        text: param.unit;
+                                        font-size: 11px;
+                                        color: #64748b;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

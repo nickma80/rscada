@@ -1,0 +1,209 @@
+import { DeviceItem, AlarmItem, RecipeItem, RecipeParam } from "../components/data.slint";
+
+// ======== Main（HMI监控）页面 ========
+export component HMIPage inherits Rectangle {
+    background: #0f172a;
+    
+    VerticalLayout {
+        padding: 32px;
+        alignment: center;
+        
+        Text {
+            text: "🏭 HMI 监控画面";
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            horizontal-alignment: center;
+        }
+        
+        Rectangle {
+            height: 20px;
+        }
+        
+        // 模拟设备符号
+        HorizontalLayout {
+            spacing: 40px;
+            alignment: center;
+            
+            // 水箱1
+            VerticalLayout {
+                alignment: center;
+                spacing: 12px;
+                
+                Rectangle {
+                    width: 120px;
+                    height: 120px;
+                    background: #1e293b;
+                    border-radius: 12px;
+                    border-width: 2px;
+                    border-color: #334155;
+                    
+                    Text {
+                        text: "🏺";
+                        font-size: 48px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                
+                Rectangle {
+                    height: 28px;
+                    background: #0f172a;
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: #3b82f6;
+                    
+                    Text {
+                        text: "85.4 %";
+                        font-size: 14px;
+                        font-weight: 700;
+                        color: #3b82f6;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                
+                Text {
+                    text: "Raw_Water_Tank";
+                    font-size: 12px;
+                    color: #94a3b8;
+                }
+            }
+            
+            // 泵
+            VerticalLayout {
+                alignment: center;
+                spacing: 12px;
+                
+                Rectangle {
+                    width: 120px;
+                    height: 120px;
+                    background: #1e293b;
+                    border-radius: 60px;
+                    border-width: 2px;
+                    border-color: #334155;
+                    
+                    Text {
+                        text: "⚙️";
+                        font-size: 48px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                
+                Rectangle {
+                    height: 28px;
+                    background: #0f172a;
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: #22c55e;
+                    
+                    Text {
+                        text: "1450 rpm";
+                        font-size: 14px;
+                        font-weight: 700;
+                        color: #22c55e;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                
+                Text {
+                    text: "Feed_Pump_A";
+                    font-size: 12px;
+                    color: #94a3b8;
+                }
+            }
+            
+            // 阀门
+            VerticalLayout {
+                alignment: center;
+                spacing: 12px;
+                
+                Rectangle {
+                    width: 120px;
+                    height: 120px;
+                    background: #1e293b;
+                    border-radius: 12px;
+                    border-width: 2px;
+                    border-color: #334155;
+                    
+                    Text {
+                        text: "🔧";
+                        font-size: 48px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                
+                Rectangle {
+                    height: 28px;
+                    background: #0f172a;
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: #eab308;
+                    
+                    Text {
+                        text: "100 %";
+                        font-size: 14px;
+                        font-weight: 700;
+                        color: #eab308;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                
+                Text {
+                    text: "Inlet_Valve";
+                    font-size: 12px;
+                    color: #94a3b8;
+                }
+            }
+            
+            // 混合罐
+            VerticalLayout {
+                alignment: center;
+                spacing: 12px;
+                
+                Rectangle {
+                    width: 120px;
+                    height: 120px;
+                    background: #1e293b;
+                    border-radius: 12px;
+                    border-width: 2px;
+                    border-color: #334155;
+                    
+                    Text {
+                        text: "🧪";
+                        font-size: 48px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                
+                Rectangle {
+                    height: 28px;
+                    background: #0f172a;
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: #06b6d4;
+                    
+                    Text {
+                        text: "62.1 %";
+                        font-size: 14px;
+                        font-weight: 700;
+                        color: #06b6d4;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                
+                Text {
+                    text: "Mixing_Tank";
+                    font-size: 12px;
+                    color: #94a3b8;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,48 @@
+import { DeviceItem, AlarmItem, RecipeItem, RecipeParam } from "./components/data.slint";
+import { LoginPage } from "./pages/login.slint";
+import { MainLayout } from "./layout.slint";
+
+// ======== 主应用窗口 ========
+export component MainWindow inherits Window {
+    in-out property <string> current-page: "login";
+    in-out property <string> current-time: "00:00:00";
+    in-out property <string> current-date: "2024-01-01";
+    in-out property <[DeviceItem]> devices;
+    in-out property <[AlarmItem]> alarms;
+    in-out property <[RecipeItem]> recipes;
+    in-out property <[RecipeParam]> recipe-params;
+    
+    callback login();
+    callback navigate(string);
+    callback logout();
+    
+    title: "SCADA Runtime System";
+    preferred-width: 1400px;
+    preferred-height: 900px;
+    background: #0f172a;
+    default-font-family: "Microsoft YaHei";
+    
+    if current-page == "login": LoginPage {
+        login-clicked => {
+            root.login();
+        }
+    }
+    
+    if current-page != "login": MainLayout {
+        active-page: current-page;
+        current-time: root.current-time;
+        current-date: root.current-date;
+        devices: root.devices;
+        alarms: root.alarms;
+        recipes: root.recipes;
+        recipe-params: root.recipe-params;
+        
+        navigate(page) => {
+            root.navigate(page);
+        }
+        
+        logout-clicked => {
+            root.logout();
+        }
+    }
+}

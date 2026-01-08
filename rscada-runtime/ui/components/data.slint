@@ -1,0 +1,27 @@
+// 数据结构定义
+export struct DeviceItem {
+    name: string,
+    ip: string,
+    status: string,
+    device_type: string,
+    ping: string,
+}
+
+export struct AlarmItem {
+    time: string,
+    level: string,
+    tag: string,
+    message: string,
+    status: string,
+}
+
+export struct RecipeItem {
+    name: string,
+    is_active: bool,
+}
+
+export struct RecipeParam {
+    label: string,
+    value: float,
+    unit: string,
+}

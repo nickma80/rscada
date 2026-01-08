@@ -1,0 +1,45 @@
+import { Theme } from "../theme.slint";
+import { DashboardPage } from "../pages/dashboard_page.slint";
+import { TopBar } from "../components/topbar.slint";
+
+export component TestWindow inherits Window {
+    height: 800px;
+    title: "Dashboard Page Test";
+    background: Theme.background;
+
+    HorizontalLayout {
+        height: 100%;
+        padding: Theme.spacing-lg;
+        spacing: Theme.spacing-lg;
+        
+        // Mock Sidebar
+        Rectangle {
+            width: 240px;
+            height: 100%;
+            border-color: Theme.border;
+            border-width: 1px;
+            horizontal-stretch: 0;
+            
+            Text {
+                text: "Sidebar Area";
+                color: Theme.muted-foreground;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            height: 100%;
+            TopBar {
+                height: 64px;
+                project-id: "demo-project";
+                run-clicked => { }
+                pause-clicked => { }
+            }
+            
+            DashboardPage {
+            }
+        }
+    }
+}

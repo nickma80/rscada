@@ -1,0 +1,47 @@
+import { Theme } from "../theme.slint";
+
+// Simple icon component using Unicode symbols
+export component Icon {
+    in property <string> name: "circle";
+    in property <color> icon-color: Theme.muted-foreground;
+    in property <length> size: 20px;
+    
+    property <string> symbol: {
+        if (name == "search") { "🔍" }
+        else if (name == "plus") { "+" }
+        else if (name == "refresh") { "↻" }
+        else if (name == "settings") { "⚙" }
+        else if (name == "user") { "👤" }
+        else if (name == "menu") { "☰" }
+        else if (name == "chevron-left") { "‹" }
+        else if (name == "play") { "▶" }
+        else if (name == "wifi") { "📶" }
+        else if (name == "wifi-off") { "⚠" }
+        else if (name == "server") { "🖥" }
+        else if (name == "database") { "🗄" }
+        else if (name == "list") { "📋" }
+        else if (name == "bell") { "🔔" }
+        else if (name == "users") { "👥" }
+        else if (name == "grid") { "⊞" }
+        else if (name == "layout") { "⊡" }
+        else if (name == "file") { "📄" }
+        else if (name == "folder-open") { "📂" }
+        else if (name == "home") { "🏠" }
+        else if (name == "trash") { "🗑" }
+        else if (name == "edit") { "✏" }
+        else if (name == "check") { "✓" }
+        else if (name == "close") { "✕" }
+        else { "●" }
+    };
+    
+    width: size;
+    height: size;
+    
+    Text {
+        text: symbol;
+        color: icon-color;
+        font-size: size * 0.8;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}

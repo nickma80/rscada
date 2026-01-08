@@ -1,0 +1,73 @@
+import { Theme } from "../theme.slint";
+import { ViewManagerPage } from "../pages/view_page.slint";
+import { ViewData } from "../components/view_table.slint";
+import { TopBar } from "../components/topbar.slint";
+
+export component TestWindow inherits Window {
+    height: 800px;
+    title: "View Designer Page Test";
+    background: Theme.background;
+
+    in-out property <[ViewData]> test-views: [
+        { id: "view-001", name: "Main_Dashboard", description: "Primary operational dashboard", view-type: "Dashboard", created-at: "2023-01-10", updated-at: "2023-02-15", is-active: true },
+        { id: "view-002", name: "Pump_Station_A", description: "Detailed view of Pump Station A", view-type: "Process", created-at: "2023-01-12", updated-at: "2023-03-01", is-active: true },
+        { id: "view-003", name: "Energy_Report", description: "Monthly energy consumption report", view-type: "Report", created-at: "2023-04-01", updated-at: "2023-04-02", is-active: false },
+    ];
+
+    HorizontalLayout {
+        height: 100%;
+        padding: Theme.spacing-lg;
+        spacing: Theme.spacing-lg;
+        
+        // Mock Sidebar
+        Rectangle {
+            width: 240px;
+            height: 100%;
+            border-color: Theme.border;
+            border-width: 1px;
+            horizontal-stretch: 0;
+            
+            Text {
+                text: "Sidebar Area";
+                color: Theme.muted-foreground;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            height: 100%;
+            TopBar {
+                height: 64px;
+                project-id: "demo-project";
+                run-clicked => { }
+                pause-clicked => { }
+            }
+            
+            ViewManagerPage {
+                views: root.test-views;
+                
+                edit-view(index) => {
+                    debug("Edit view clicked, index:", index);
+                }
+                
+                delete-view(index) => {
+                    debug("Delete view clicked, index:", index);
+                }
+                
+                toggle-view(index) => {
+                    debug("Toggle view active, index:", index);
+                }
+                
+                preview-view(index) => {
+                    debug("Preview view, index:", index);
+                }
+                
+                design-clicked(index) => {
+                    debug("Design view, index:", index);
+                }
+            }
+        }
+    }
+}

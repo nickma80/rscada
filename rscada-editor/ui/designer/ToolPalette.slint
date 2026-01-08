@@ -1,6 +1,97 @@
 import { Button, ScrollView } from "std-widgets.slint";
 
+export struct ToolWidget {
+    id: string,
+    name: string,
+    category: string,
+    image: image,
+}
+
+export struct ToolCategory {
+    name: string,
+    widgets: [ToolWidget],
+}
+
+component CategoryView inherits VerticalLayout {
+    in property <ToolCategory> category;
+    callback add_component(string);
+    property <bool> expanded: true;
+
+    spacing: 2px;
+    
+    Rectangle {
+        height: 20px;
+        background: header_area.has-hover ? #333333 : transparent;
+        border-radius: 2px;
+        
+        header_area := TouchArea {
+            clicked => { root.expanded = !root.expanded; }
+            mouse-cursor: pointer;
+        }
+
+        HorizontalLayout {
+            padding-left: 2px;
+            spacing: 4px;
+            Text { 
+                text: root.expanded ? "▼" : "▶"; 
+                font-weight: 700; 
+                font-size: 10px; 
+                color: white; 
+                vertical-alignment: center;
+                width: 12px;
+            }
+            Text { 
+                text: root.category.name; 
+                font-weight: 700; 
+                font-size: 12px; 
+                color: white; 
+                vertical-alignment: center; 
+            }
+        }
+    }
+
+    Rectangle {
+        visible: root.expanded;
+        height: root.expanded ? (Math.floor((root.category.widgets.length + 5) / 6)) * 40px : 0px;
+
+        for widget[i] in root.category.widgets : Rectangle {
+            width: 36px;
+            height: 36px;
+            x: Math.mod(i, 6) * 40px;
+            y: Math.floor(i / 6) * 40px;
+            border-radius: 4px;
+            background: area.pressed ? #444444 : (area.has-hover ? #333333 : transparent);
+
+            area := TouchArea {
+                clicked => { root.add_component(widget.id); }
+                mouse-cursor: pointer;
+            }
+
+            Image { 
+                source: widget.image; 
+                width: 28px; 
+                height: 28px; 
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                colorize: white;
+            }
+
+            if area.has-hover : Text {
+                z: 100;
+                y: 30px;
+                width: 100%;
+                text: widget.name;
+                font-size: 10px;
+                color: white;
+                horizontal-alignment: center;
+                overflow: elide;
+            }
+        }
+    }
+}
+
 export component ToolPalette inherits Rectangle {
+    in property <[ToolCategory]> categories: [];
     callback add_component(string);
 
     ScrollView {
@@ -11,34 +102,12 @@ export component ToolPalette inherits Rectangle {
             spacing: 5px;
             padding: 10px;
 
-            Text { text: "TOOLBOX"; font-size: 10px; color: #888; }
+            Text { text: "TOOLBOX"; font-size: 10px; color: white; }
 
-            Text { text: "Basic"; font-weight: 700; font-size: 12px; }
-            Button { text: "Rectangle"; clicked => { root.add_component("rect"); } }
-            Button { text: "Circle"; clicked => { root.add_component("circle"); } }
-            Button { text: "Text"; clicked => { root.add_component("text"); } }
-
-            Rectangle { height: 10px; }
-
-            Text { text: "Controls"; font-weight: 700; font-size: 12px; }
-            Button { text: "Button"; clicked => { root.add_component("button"); } }
-            Button { text: "Gauge"; clicked => { root.add_component("gauge"); } }
-            Button { text: "Pipe"; clicked => { root.add_component("pipe"); } }
-            Button { text: "Pump"; clicked => { root.add_component("pump"); } }
-            Button { text: "Valve"; clicked => { root.add_component("valve"); } }
-            Button { text: "Image"; clicked => { root.add_component("image"); } }
-
-            Rectangle { height: 10px; }
-
-            Text { text: "FUXA Symbols"; font-weight: 700; font-size: 12px; }
-            Button { text: "Tank"; clicked => { root.add_component("fuxa_tank"); } }
-            Button { text: "Pump"; clicked => { root.add_component("fuxa_pump"); } }
-            Button { text: "Fan"; clicked => { root.add_component("fuxa_fan"); } }
-            Button { text: "Valve"; clicked => { root.add_component("fuxa_valve"); } }
-            Button { text: "Motor"; clicked => { root.add_component("fuxa_motor"); } }
-            Button { text: "Filter"; clicked => { root.add_component("fuxa_filter"); } }
-            Button { text: "Exchanger"; clicked => { root.add_component("fuxa_exchanger"); } }
-            Button { text: "Feeder"; clicked => { root.add_component("fuxa_feeder"); } }
+            for cat in root.categories : CategoryView {
+                category: cat;
+                add_component(id) => { root.add_component(id); }
+            }
         }
     }
 }

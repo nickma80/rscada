@@ -16,6 +16,7 @@ uuid = { workspace = true }
 chrono = { workspace = true }
 anyhow = { workspace = true }
 surrealdb = { workspace = true }
+dotenv = "0.15.0"
 
 [build-dependencies]
 slint-build = "1.9"

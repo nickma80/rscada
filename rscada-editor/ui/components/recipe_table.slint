@@ -1,0 +1,302 @@
+import { Theme } from "../theme.slint";
+
+export struct RecipeData {
+    id: string,
+    name: string,
+    description: string,
+    param_count: int,
+    created_at: string,
+}
+
+export component RecipeTable {
+    in property <[RecipeData]> recipes: [];
+    
+    callback edit-clicked(int /* index */);
+    callback delete-clicked(int /* index */);
+    
+    min-height: 400px;
+
+    private property <length> col-name-width: 200px;
+    private property <length> col-desc-min-width: 240px;
+    private property <float> col-desc-stretch: 1;
+    private property <length> col-param-width: 120px;
+    private property <length> col-created-width: 180px;
+    private property <length> col-action-min-width: 140px;
+    private property <float> col-action-stretch: 0.2;
+    
+    Rectangle {
+        background: Theme.card;
+        border-radius: Theme.radius-lg;
+        border-width: 1px;
+        border-color: Theme.border;
+        drop-shadow-blur: 3px;
+        drop-shadow-color: #00000010;
+        drop-shadow-offset-y: 1px;
+        
+        VerticalLayout {
+            // Header
+            header := Rectangle {
+                height: 48px;
+                background: Theme.muted.with-alpha(0.5);
+                border-top-left-radius: Theme.radius-lg;
+                border-top-right-radius: Theme.radius-lg;
+                
+                HorizontalLayout {
+                    padding-left: Theme.spacing-lg;
+                    padding-right: Theme.spacing-lg;
+                    spacing: Theme.spacing-md;
+                    
+                    HorizontalLayout {
+                        width: col-name-width;
+                        alignment: center;
+                        Text {
+                            text: "配方名称";
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        min-width: col-desc-min-width;
+                        horizontal-stretch: col-desc-stretch;
+                        alignment: center;
+                        Text {
+                            text: "描述";
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        width: col-param-width;
+                        alignment: center;
+                        Text {
+                            text: "参数数量";
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        width: col-created-width;
+                        alignment: center;
+                        Text {
+                            text: "创建时间";
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        min-width: col-action-min-width;
+                        horizontal-stretch: col-action-stretch;
+                        alignment: center;
+                        Text {
+                            text: "操作";
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+            
+            // Data rows
+            VerticalLayout {
+                padding: Theme.spacing-sm;
+                spacing: 2px;
+                for recipe[idx] in recipes : Rectangle {
+                    height: 56px;
+                    background: touch.has-hover ? Theme.muted.with-alpha(0.3) : transparent;
+                    border-radius: Theme.radius;
+                    
+                    animate background { duration: 150ms; }
+                    
+                    HorizontalLayout {
+                        padding-left: Theme.spacing-lg;
+                        padding-right: Theme.spacing-lg;
+                        spacing: Theme.spacing-md;
+                        
+                        // Name
+                        HorizontalLayout {
+                            width: col-name-width;
+                            alignment: center;
+                            Text {
+                                text: recipe.name;
+                                color: Theme.foreground;
+                                font-size: Theme.font-size-sm;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                            }
+                        }
+                        
+                        // Description
+                        HorizontalLayout {
+                            min-width: col-desc-min-width;
+                            horizontal-stretch: col-desc-stretch;
+                            alignment: center;
+                            Text {
+                                text: recipe.description;
+                                color: Theme.muted-foreground;
+                                font-size: Theme.font-size-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                        
+                        // Param Count
+                        HorizontalLayout {
+                            width: col-param-width;
+                            alignment: center;
+                            HorizontalLayout {
+                                spacing: Theme.spacing-sm;
+                                alignment: center;
+                                Rectangle {
+                                    width: 24px;
+                                    height: 24px;
+                                    background: Theme.accent;
+                                    border-radius: 12px;
+                                    y: (parent.height - 24px) / 2;
+                                    
+                                    Text {
+                                        text: recipe.param_count;
+                                        color: Theme.primary;
+                                        font-size: Theme.font-size-xs;
+                                        font-weight: 600;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                                
+                                Text {
+                                    text: "参数";
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        
+                        // Created At
+                        HorizontalLayout {
+                            width: col-created-width;
+                            alignment: center;
+                            Text {
+                                text: recipe.created_at;
+                                color: Theme.muted-foreground;
+                                font-size: Theme.font-size-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                        
+                        // Actions
+                        HorizontalLayout {
+                            min-width: col-action-min-width;
+                            horizontal-stretch: col-action-stretch;
+                            alignment: center;
+                            HorizontalLayout {
+                                spacing: Theme.spacing-md;
+                                alignment: center;
+                                
+                                Rectangle { } // Spacer
+                                
+                                edit-btn := Rectangle {
+                                    width: 50px;
+                                    height: 28px;
+                                    y: parent.height / 2 - 14px;
+                                    states [
+                                        hover when edit-touch.has-hover: {
+                                            edit-text.color: Theme.primary;
+                                        }
+                                    ]
+                                    
+                                    edit-text := Text {
+                                        text: "编辑";
+                                        color: Theme.info;
+                                        font-size: Theme.font-size-sm;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                        
+                                        animate color { duration: 150ms; }
+                                    }
+                                    
+                                    edit-touch := TouchArea {
+                                        clicked => {
+                                            root.edit-clicked(idx);
+                                        }
+                                    }
+                                }
+                                
+                                delete-btn := Rectangle {
+                                    width: 50px;
+                                    height: 28px;
+                                    y: parent.height / 2 - 14px;
+                                    states [
+                                        hover when delete-touch.has-hover: {
+                                            delete-text.color: Theme.destructive.darker(0.2);
+                                        }
+                                    ]
+                                    
+                                    delete-text := Text {
+                                        text: "删除";
+                                        color: Theme.destructive;
+                                        font-size: Theme.font-size-sm;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                        
+                                        animate color { duration: 150ms; }
+                                    }
+                                    
+                                    delete-touch := TouchArea {
+                                        clicked => {
+                                            root.delete-clicked(idx);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    touch := TouchArea { }
+                }
+            }
+            
+            if (recipes.length == 0) : Rectangle {
+                height: 200px;
+                
+                VerticalLayout {
+                    alignment: center;
+                    spacing: Theme.spacing-md;
+                    
+                    Text {
+                        text: "📋";
+                        font-size: 48px;
+                        horizontal-alignment: center;
+                    }
+                    
+                    Text {
+                        text: "暂无配方数据";
+                        color: Theme.muted-foreground;
+                        font-size: Theme.font-size-md;
+                        horizontal-alignment: center;
+                    }
+                    
+                    Text {
+                        text: "点击右上角「新增配方」按钮添加第一个配方";
+                        color: Theme.muted-foreground;
+                        font-size: Theme.font-size-sm;
+                        horizontal-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}

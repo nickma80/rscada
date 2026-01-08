@@ -1,0 +1,72 @@
+import { Theme } from "../theme.slint";
+import { Button } from "../components/button.slint";
+import { Input } from "../components/input.slint";
+import { TagTable, TagData } from "../components/tag_table.slint";
+import { ScrollView } from "std-widgets.slint";
+
+export component TagManagerPage {
+    in property <[TagData]> tags: [];
+    in-out property <string> search-text: "";
+    
+    callback edit-tag(int);
+    callback delete-tag(int);
+    
+    VerticalLayout {
+        spacing: Theme.spacing-lg;
+        padding: Theme.spacing-lg;
+        width: 100%;
+        height: 100%;
+        Text {
+            text: "变量 (Tags)";
+            color: Theme.foreground;
+            font-size: Theme.font-size-2xl;
+            font-weight: 700;
+            height: 40px;
+        }
+        Text {
+            text: "配置 PLC 地址映射、数据类型、读写权限";
+            color: Theme.muted-foreground;
+            font-size: Theme.font-size-sm;
+            height: 18px;
+        }
+            
+        HorizontalLayout {
+            spacing: Theme.spacing-md;
+            height: 40px;
+            Input {
+                text <=> root.search-text;
+                placeholder: "搜索变量名称或地址...";
+                preferred-width: 300px;
+            }
+            
+            Button {
+                text: "↻ 刷新";
+            }
+            
+            Rectangle { horizontal-stretch: 1; min-width: 0px; }
+            
+            Text {
+                text: "当前 " + tags.length + " 个变量";
+                color: Theme.muted-foreground;
+                font-size: Theme.font-size-sm;
+                vertical-alignment: center;
+            }
+            Button {
+                text: "+ 新增变量";
+                primary: true;
+            }
+        }
+            
+        TagTable {
+            tags: root.tags;
+            
+            edit-clicked(index) => {
+                root.edit-tag(index);
+            }
+            
+            delete-clicked(index) => {
+                root.delete-tag(index);
+            }
+        }
+    }
+}

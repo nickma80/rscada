@@ -1,0 +1,164 @@
+import { Theme } from "../theme.slint";
+import { I18n } from "../globals.slint";
+import { Icon } from "../components/icon.slint";
+import { NavItem } from "../components/nav_item.slint";
+
+export component SideBar {
+    in property <string> current-page: "dashboard";
+    in property <bool> collapsed: false;
+    
+    callback page-changed(string);
+    callback collapse-toggled;
+    
+    width: collapsed ? 64px : 240px;
+    
+    Rectangle {
+        width: collapsed ? 64px : 240px;
+        background: Theme.card;
+        
+        animate width { duration: 300ms; easing: ease-in-out; }
+        
+        // Right border simulation
+        Rectangle {
+            x: parent.width - 1px;
+            width: 1px;
+            height: 100%;
+            background: Theme.border;
+        }
+        
+        VerticalLayout {
+            padding: Theme.spacing-lg;
+            spacing: Theme.spacing-md;
+            
+            // Logo
+            HorizontalLayout {
+                spacing: Theme.spacing-sm;
+                
+                Icon {
+                    name: "grid";
+                    icon-color: Theme.primary;
+                    size: 24px;
+                }
+                
+                if (!collapsed) : Text {
+                    text: "Pixso SCADA";
+                    color: Theme.primary;
+                    font-size: Theme.font-size-lg;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+            }
+            
+            Rectangle { height: Theme.spacing-xl; }
+            
+            // Navigation items
+            NavItem {
+                icon-name: "home";
+                label: I18n.t("sidebar.menu.home", I18n.locale_version);
+                active: current-page == "home";
+                collapsed: root.collapsed;
+                clicked => { root.page-changed("home"); }
+            }
+
+            NavItem {
+                icon-name: "database";
+                label: I18n.t("sidebar.menu.devices", I18n.locale_version);
+                active: current-page == "devices";
+                collapsed: root.collapsed;
+                clicked => { root.page-changed("devices"); }
+            }
+            
+            NavItem {
+                icon-name: "list";
+                label: I18n.t("sidebar.menu.tags", I18n.locale_version);
+                active: current-page == "tags";
+                collapsed: root.collapsed;
+                clicked => { root.page-changed("tags"); }
+            }
+            
+            NavItem {
+                icon-name: "bell";
+                label: I18n.t("sidebar.menu.alarms", I18n.locale_version);
+                active: current-page == "alarms";
+                collapsed: root.collapsed;
+                clicked => { root.page-changed("alarms"); }
+            }
+            
+            NavItem {
+                icon-name: "users";
+                label: I18n.t("sidebar.menu.users", I18n.locale_version);
+                active: current-page == "users";
+                collapsed: root.collapsed;
+                clicked => { root.page-changed("users"); }
+            }
+            
+            NavItem {
+                icon-name: "file";
+                label: I18n.t("sidebar.menu.recipes", I18n.locale_version);
+                active: current-page == "recipes";
+                collapsed: root.collapsed;
+                clicked => { root.page-changed("recipes"); }
+            }
+            
+            Rectangle {
+                height: 1px;
+                background: Theme.border;
+            }
+            
+            NavItem {
+                icon-name: "layout";
+                label: I18n.t("sidebar.menu.views", I18n.locale_version);
+                active: current-page == "views";
+                collapsed: root.collapsed;
+                clicked => { root.page-changed("views"); }
+            }
+            
+            Rectangle { } // Spacer
+            
+            // Collapse button at bottom
+            collapse-btn := Rectangle {
+                height: 40px;
+                
+                states [
+                    hover when collapse-touch.has-hover: {
+                        collapse-bg.background: Theme.muted;
+                    }
+                ]
+                
+                collapse-bg := Rectangle {
+                    background: transparent;
+                    border-radius: Theme.radius;
+                    
+                    animate background { duration: 150ms; }
+                    
+                    HorizontalLayout {
+                        padding-left: Theme.spacing-md;
+                        padding-right: Theme.spacing-md;
+                        spacing: Theme.spacing-md;
+                        
+                        Icon {
+                            name: collapsed ? "menu" : "chevron-left";
+                            icon-color: Theme.muted-foreground;
+                            size: 20px;
+                            y: parent.height / 2 - 10px;
+                        }
+                        
+                        if (!collapsed) : Text {
+                            text: I18n.t("sidebar.collapse", I18n.locale_version);
+                            color: Theme.foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 500;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+                
+                collapse-touch := TouchArea {
+                    clicked => {
+                        root.collapse-toggled();
+                    }
+                }
+            }
+        }
+    }
+}

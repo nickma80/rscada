@@ -1,0 +1,59 @@
+import { Theme } from "../theme.slint";
+import { Icon } from "./icon.slint";
+
+export component NavItem {
+    in property <string> icon-name: "circle";
+    in property <string> label: "Item";
+    in property <bool> active: false;
+    in property <bool> collapsed: false;
+    
+    callback clicked;
+    
+    height: 40px;
+    
+    states [
+        hover when touch.has-hover && !active: {
+            bg.background: Theme.muted;
+        }
+    ]
+    
+    bg := Rectangle {
+        background: active ? Theme.primary.with-alpha(0.1) : transparent;
+        border-radius: Theme.radius;
+        
+        animate background { duration: 150ms; }
+        
+        HorizontalLayout {
+            padding-left: Theme.spacing-md;
+            padding-right: Theme.spacing-md;
+            spacing: Theme.spacing-md;
+                        
+            Rectangle {
+                height: 20px;
+                width: 20px;
+                            
+                Icon {
+                    x: 0;
+                    y: (root.height - 20px) / 2;
+                    name: icon-name;
+                    icon-color: active ? Theme.primary : Theme.muted-foreground;
+                    size: 20px;
+                }
+            }
+                        
+            if (!collapsed) : Text {
+                text: label;
+                color: active ? Theme.primary : Theme.foreground;
+                font-size: Theme.font-size-sm;
+                font-weight: 500;
+                vertical-alignment: center;
+            }
+        }
+    }
+    
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}

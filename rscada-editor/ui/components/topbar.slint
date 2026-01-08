@@ -1,0 +1,86 @@
+import { Theme } from "../theme.slint";
+import { I18n } from "../globals.slint";
+import { Button } from "./button.slint";
+import { Icon } from "./icon.slint";
+
+export component TopBar {
+    in property <string> project-id: "demo-project";
+    callback run-clicked;
+    callback pause-clicked;
+    callback settings-clicked;
+    
+    height: 64px;
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        background: Theme.card;
+    }
+
+    Rectangle {
+        y: parent.height - 1px;
+        width: 100%;
+        height: 1px;
+        background: Theme.border;
+    }
+
+    HorizontalLayout {
+        width: 100%;
+        padding-left: Theme.spacing-lg;
+        padding-right: Theme.spacing-lg;
+        spacing: Theme.spacing_lg;
+
+        HorizontalLayout {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            spacing: Theme.spacing_sm;
+            Text {
+                text: I18n.t("topbar.project_id", I18n.locale_version);
+                color: Theme.muted-foreground;
+                font-size: Theme.font-size-sm;
+                vertical-alignment: center;
+                max-width: 160px;
+            }
+            Text {
+                text: project-id;
+                color: Theme.foreground;
+                font-size: Theme.font-size-sm;
+                font-weight: 600;
+                vertical-alignment: center;
+                max-width: 160px;
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+        }
+
+        HorizontalLayout {
+            spacing: Theme.spacing_lg;
+
+            Button {
+                y: (root.height - 40px) / 2;
+                height: 40px;
+                width: 100px;
+                text: I18n.t("topbar.run", I18n.locale_version);
+                primary: true;
+                clicked => { run-clicked(); }
+            }
+
+            Button {
+                y: (root.height - 40px) / 2;
+                height: 40px;
+                width: 100px;
+                text: I18n.t("topbar.pause", I18n.locale_version);
+                clicked => { pause-clicked(); }
+            }
+
+            Rectangle {
+                width: 40px;
+                height: 40px;
+                y: (root.height - 40px) / 2 ;
+                TouchArea { clicked => { settings-clicked(); } }
+                Icon { name: "settings"; size: 32px; }
+            }
+        }
+    }
+}

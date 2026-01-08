@@ -1,0 +1,53 @@
+import { Theme } from "../theme.slint";
+import { DeviceManagerPage } from "../pages/device_page.slint";
+import { DeviceData } from "../components/device_table.slint";
+import { TopBar } from "../components/topbar.slint";
+
+export component TestWindow inherits Window {
+    height: 800px;
+    title: "Device Manager Page Test";
+    background: Theme.background;
+
+    in-out property <[DeviceData]> test-devices: [
+        { id: "dev-001", name: "PLC_Main_Siemens", protocol: "S7", ip_address: "192.168.1.10", port: "102", status: "online" },
+        { id: "dev-002", name: "Remote_IO_Unit_A", protocol: "Modbus TCP", ip_address: "192.168.1.25", port: "502", status: "online" },
+        { id: "dev-003", name: "Energy_Meter_Gateway", protocol: "Modbus TCP", ip_address: "192.168.1.100", port: "502", status: "offline" },
+        { id: "dev-004", name: "OPC_UA_Server", protocol: "OPC UA", ip_address: "10.0.0.5", port: "4840", status: "online" },
+        { id: "dev-005", name: "Packing_Machine_PLC", protocol: "EtherNet/IP", ip_address: "192.168.1.50", port: "44818", status: "online" },
+    ];
+    HorizontalLayout {
+        height: 100%;
+        padding: Theme.spacing-lg;
+        spacing: Theme.spacing-lg;
+        Rectangle {
+            width: 240px;
+            height: 100%;
+            border-color: Theme.border;
+            border-width: 1px;
+            horizontal-stretch: 0;
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            TopBar {
+                height: 64px;
+                project-id: "demo-project";
+                run-clicked => { }
+                pause-clicked => { }
+                // settings-clicked => { root.show-settings-dialog = true; }
+            }
+            DeviceManagerPage {
+            
+                devices: root.test-devices;
+                
+                edit-device(index) => {
+                    debug("Edit device clicked, index:", index);
+                }
+                
+                delete-device(index) => {
+                    debug("Delete device clicked, index:", index);
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,66 @@
+import { Theme } from "../theme.slint";
+import { AlarmManagerPage } from "../pages/alarm_page.slint";
+import { AlarmData } from "../components/alarm_table.slint";
+import { TopBar } from "../components/topbar.slint";
+
+export component TestWindow inherits Window {
+    height: 800px;
+    title: "Alarm Manager Page Test";
+    background: Theme.background;
+
+    in-out property <[AlarmData]> test-alarms: [
+        { id: "alarm-001", tag_name: "Tank_Level", condition: "High", threshold: "90", priority: "Warning", message: "储罐液位过高", enabled: true },
+        { id: "alarm-002", tag_name: "Temperature", condition: "Low", threshold: "18", priority: "Critical", message: "温度过低报警", enabled: true },
+        { id: "alarm-003", tag_name: "Main_Motor_Speed", condition: "Equal", threshold: "0", priority: "Info", message: "电机停止", enabled: false },
+        { id: "alarm-004", tag_name: "Pressure", condition: "High", threshold: "10.5", priority: "Critical", message: "系统压力过高", enabled: true },
+    ];
+
+    HorizontalLayout {
+        height: 100%;
+        padding: Theme.spacing-lg;
+        spacing: Theme.spacing-lg;
+        
+        // Mock Sidebar
+        Rectangle {
+            width: 240px;
+            height: 100%;
+            border-color: Theme.border;
+            border-width: 1px;
+            horizontal-stretch: 0;
+            
+            Text {
+                text: "Sidebar Area";
+                color: Theme.muted-foreground;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            height: 100%;
+            TopBar {
+                height: 64px;
+                project-id: "demo-project";
+                run-clicked => { }
+                pause-clicked => { }
+            }
+            
+            AlarmManagerPage {
+                alarms: root.test-alarms;
+                
+                edit-alarm(index) => {
+                    debug("Edit alarm clicked, index:", index);
+                }
+                
+                delete-alarm(index) => {
+                    debug("Delete alarm clicked, index:", index);
+                }
+                
+                toggle-alarm-enabled(index) => {
+                    debug("Toggle alarm enabled, index:", index);
+                }
+            }
+        }
+    }
+}

@@ -2,7 +2,7 @@ use rscada_core::domain::project::Project;
 use rscada_core::domain::alarm::{AlarmRule, AlarmLevel, AlarmCondition};
 use rscada_core::domain::user::{User, Role};
 use rscada_core::domain::device::{Device, Tag, DataType, AccessMode, Scaling};
-use rscada_core::domain::scene::Scene;
+use rscada_core::domain::view::View;
 use anyhow::Result;
 use rscada_core::repo::project_repo::ProjectRepo;
 use std::sync::{Arc, Mutex};
@@ -14,59 +14,6 @@ pub struct ProjectService {
 }
 
 impl ProjectService {
-    // ... (existing new, load, save methods)
-
-    // pub async fn publish(project: &Project, output_dir: &str) -> Result<()> {
-    //     fs::create_dir_all(output_dir)?;
-        
-    //     // 1. Write metadata.json
-    //     let metadata = serde_json::json!({
-    //         "name": project.name,
-    //         "id": project.id,
-    //         "version": "1.0.0",
-    //         "published_at": chrono::Utc::now()
-    //     });
-    //     fs::write(format!("{}/metadata.json", output_dir), serde_json::to_string_pretty(&metadata)?)?;
-        
-    //     // 2. Create project.surrealdb
-    //     let db_path = format!("{}/project.surrealdb", output_dir);
-        
-    //     // Connect to the file-based DB (SurrealKV)
-    //     if std::path::Path::new(&db_path).exists() {
-    //         let _ = fs::remove_dir_all(&db_path); 
-    //         if fs::metadata(&db_path).is_ok() { // Check if it still exists
-    //              if fs::metadata(&db_path)?.is_dir() {
-    //                  fs::remove_dir_all(&db_path)?;
-    //              } else {
-    //                  fs::remove_file(&db_path)?;
-    //              }
-    //         }
-    //     }
-
-    //     let db = connect(format!("surrealkv://{}", db_path)).await?;
-    //     db.use_ns("rscada").use_db("core").await?;
-        
-    //     // 3. Insert Data
-    //     let _: Option<Project> = db.create(("project", project.id.to_string())).content(project.clone()).await?;
-        
-    //     for device in &project.devices {
-    //         let _: Option<Device> = db.create(("device", device.id.to_string())).content(device.clone()).await?;
-    //     }
-        
-    //     for scene in &project.scenes {
-    //         let _: Option<Scene> = db.create(("scene", scene.id.to_string())).content(scene.clone()).await?;
-    //     }
-
-    //     for user in &project.users {
-    //         let _: Option<User> = db.create(("user", user.id.to_string())).content(user.clone()).await?;
-    //     }
-
-    //     for rule in &project.alarm_rules {
-    //         let _: Option<AlarmRule> = db.create(("alarm_rule", rule.id.to_string())).content(rule.clone()).await?;
-    //     }
-        
-    //     Ok(())
-    // }
     pub fn new(repo: Arc<Mutex<dyn ProjectRepo>>) -> Self {
         Self {
             current_project: None,
@@ -96,10 +43,13 @@ impl ProjectService {
         Ok(())
     }
 
-    pub fn update_project_info(&mut self, name: String, description: String) {
+    pub fn update_project_info(&mut self, name: String, description: String, require_login: bool, auto_login_user: Option<String>, session_timeout: u32) {
         if let Some(project) = &mut self.current_project {
             project.name = name;
             project.description = if description.is_empty() { None } else { Some(description) };
+            project.auth_policy.require_login = require_login;
+            project.auth_policy.auto_login_user = auto_login_user;
+            project.auth_policy.session_timeout = session_timeout;
         }
     }
 
@@ -159,10 +109,10 @@ impl ProjectService {
         }
     }
 
-    pub fn add_scene(&mut self, name: String) -> Option<Scene> {
+    pub fn add_view(&mut self, name: String) -> Option<View> {
         if let Some(project) = &mut self.current_project {
-            let scene = project.add_scene(name);
-            Some(scene.clone())
+            let view: &View = project.add_view(name);
+            Some(view.clone())
         } else {
             None
         }

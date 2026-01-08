@@ -1,0 +1,647 @@
+import { Theme } from "../theme.slint";
+import { I18n } from "../globals.slint";
+import { Card } from "../components/card.slint";
+import { Button } from "../components/button.slint";
+import { Icon } from "../components/icon.slint";
+
+export component DashboardPage {
+  
+    VerticalLayout {
+        padding: Theme.spacing-lg;
+        spacing: Theme.spacing-lg;
+        
+        HorizontalLayout {
+            VerticalLayout {
+                spacing: 4px;
+                
+                Text {
+                    text: I18n.t("dashboard.title", I18n.locale_version);
+                    color: Theme.foreground;
+                    font-size: Theme.font-size-2xl;
+                    font-weight: 700;
+                }
+                
+                Text {
+                    text: I18n.t("dashboard.subtitle", I18n.locale_version);
+                    color: Theme.muted-foreground;
+                    font-size: Theme.font-size-sm;
+                }
+            }
+            
+            Rectangle { }
+            
+            Button {
+                text: I18n.t("dashboard.refresh", I18n.locale_version);
+                height: 32px;
+            }
+        }
+        
+        HorizontalLayout {
+            spacing: Theme.spacing-lg;
+            
+            // 左侧：系统概览
+            overview-card := Card {
+                width: 400px;
+                
+                VerticalLayout {
+                    padding: Theme.spacing-md;
+                    spacing: Theme.spacing-md;
+                    
+                    Text {
+                        text: I18n.t("dashboard.overview", I18n.locale_version);
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-lg;
+                        font-weight: 600;
+                    }
+                    
+                    HorizontalLayout {
+                        spacing: Theme.spacing-lg;
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            HorizontalLayout {
+                                spacing: Theme.spacing-xs;
+                                
+                                Icon {
+                                    name: "server";
+                                    size: 16px;
+                                    icon-color: Theme.success;
+                                }
+                                
+                                Text {
+                                    text: I18n.t("dashboard.online_devices", I18n.locale_version);
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                }
+                            }
+                            
+                            Text {
+                                text: "3/4";
+                                color: Theme.success;
+                                font-size: Theme.font-size-xl;
+                                font-weight: 700;
+                            }
+                        }
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            HorizontalLayout {
+                                spacing: Theme.spacing-xs;
+                                
+                                Icon {
+                                    name: "alert";
+                                    size: 16px;
+                                    icon-color: Theme.warning;
+                                }
+                                
+                                Text {
+                                    text: I18n.t("dashboard.active_alarms", I18n.locale_version);
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                }
+                            }
+                            
+                            Text {
+                                text: "2";
+                                color: Theme.warning;
+                                font-size: Theme.font-size-xl;
+                                font-weight: 700;
+                            }
+                        }
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            HorizontalLayout {
+                                spacing: Theme.spacing-xs;
+                                
+                                Icon {
+                                    name: "user";
+                                    size: 16px;
+                                    icon-color: Theme.info;
+                                }
+                                
+                                Text {
+                                    text: I18n.t("dashboard.users_online", I18n.locale_version);
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                }
+                            }
+                            
+                            Text {
+                                text: "2";
+                                color: Theme.info;
+                                font-size: Theme.font-size-xl;
+                                font-weight: 700;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // 右侧：活动区域
+            activity-card := Card {
+                height: 200px;
+                
+                VerticalLayout {
+                    padding: Theme.spacing-md;
+                    spacing: Theme.spacing-md;
+                    
+                    Text {
+                        text: I18n.t("dashboard.recent_activity", I18n.locale_version);
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-lg;
+                        font-weight: 600;
+                    }
+                    
+                    VerticalLayout {
+                        spacing: Theme.spacing-sm;
+                        
+                        HorizontalLayout {
+                            spacing: Theme.spacing-md;
+                            
+                            Icon {
+                                name: "login";
+                                size: 16px;
+                                icon-color: Theme.success;
+                            }
+                            
+                            Text {
+                                text: "管理员于 10:30 登录";
+                                color: Theme.muted-foreground;
+                                font-size: Theme.font-size-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                        
+                        HorizontalLayout {
+                            spacing: Theme.spacing-md;
+                            
+                            Icon {
+                                name: "server";
+                                size: 16px;
+                                icon-color: Theme.warning;
+                            }
+                            
+                            Text {
+                                text: "设备 Energy_Meter_Gateway 离线";
+                                color: Theme.muted-foreground;
+                                font-size: Theme.font-size-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                        
+                        HorizontalLayout {
+                            spacing: Theme.spacing-md;
+                            
+                            Icon {
+                                name: "check";
+                                size: 16px;
+                                icon-color: Theme.success;
+                            }
+                            
+                            Text {
+                                text: "配方A生产完成";
+                                color: Theme.muted-foreground;
+                                font-size: Theme.font-size-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        HorizontalLayout {
+            spacing: Theme.spacing-lg;
+            
+            // 设备状态图表
+            status-card := Card {
+                width: 400px;
+                
+                VerticalLayout {
+                    padding: Theme.spacing-md;
+                    spacing: Theme.spacing-md;
+                    
+                    Text {
+                        text: I18n.t("dashboard.device_status", I18n.locale_version);
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-lg;
+                        font-weight: 600;
+                    }
+                    
+                    HorizontalLayout {
+                        spacing: Theme.spacing-md;
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            Rectangle {
+                                width: 20px;
+                                height: 20px;
+                                background: Theme.success;
+                                border-radius: 10px;
+                            }
+                            
+                            Text {
+                                text: I18n.t("common.online", I18n.locale_version);
+                                color: Theme.muted-foreground;
+                                font-size: Theme.font-size-sm;
+                            }
+                            
+                            Text {
+                                text: "3";
+                                color: Theme.foreground;
+                                font-size: Theme.font-size-lg;
+                                font-weight: 700;
+                            }
+                        }
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            HorizontalLayout {
+                                spacing: Theme.spacing-xs;
+                                
+                                Rectangle {
+                                    width: 12px;
+                                    height: 12px;
+                                    background: Theme.warning;
+                                    border-radius: 6px;
+                                }
+                                
+                                Text {
+                                    text: I18n.t("common.offline", I18n.locale_version);
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                }
+                            }
+                            
+                            Text {
+                                text: "1";
+                                color: Theme.foreground;
+                                font-size: Theme.font-size-lg;
+                                font-weight: 700;
+                            }
+                        }
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            HorizontalLayout {
+                                spacing: Theme.spacing-xs;
+                                
+                                Rectangle {
+                                    width: 12px;
+                                    height: 12px;
+                                    background: Theme.destructive;
+                                    border-radius: 6px;
+                                }
+                                
+                                Text {
+                                    text: I18n.t("common.error", I18n.locale_version);
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                }
+                            }
+                            
+                            Text {
+                                text: "0";
+                                color: Theme.foreground;
+                                font-size: Theme.font-size-lg;
+                                font-weight: 700;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // 报警趋势
+            trend-card := Card {
+                height: 200px;
+                
+                VerticalLayout {
+                    padding: Theme.spacing-md;
+                    spacing: Theme.spacing-md;
+                    
+                    Text {
+                        text: I18n.t("dashboard.alarm_trend", I18n.locale_version);
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-lg;
+                        font-weight: 600;
+                    }
+                    
+                    HorizontalLayout {
+                        spacing: Theme.spacing-md;
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            HorizontalLayout {
+                                spacing: Theme.spacing-xs;
+                                
+                                Icon {
+                                    name: "calendar";
+                                    size: 16px;
+                                    icon-color: Theme.muted-foreground;
+                                }
+                                
+                                Text {
+                                    text: I18n.t("common.today", I18n.locale_version);
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                }
+                            }
+                            
+                            Text {
+                                text: "5";
+                                color: Theme.foreground;
+                                font-size: Theme.font-size-lg;
+                                font-weight: 700;
+                            }
+                        }
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            HorizontalLayout {
+                                spacing: Theme.spacing-xs;
+                                
+                                Icon {
+                                    name: "calendar";
+                                    size: 16px;
+                                    icon-color: Theme.muted-foreground;
+                                }
+                                
+                                Text {
+                                    text: I18n.t("common.this_week", I18n.locale_version);
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                }
+                            }
+                            
+                            Text {
+                                text: "23";
+                                color: Theme.foreground;
+                                font-size: Theme.font-size-lg;
+                                font-weight: 700;
+                            }
+                        }
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            HorizontalLayout {
+                                spacing: Theme.spacing-xs;
+                                
+                                Icon {
+                                    name: "calendar";
+                                    size: 16px;
+                                    icon-color: Theme.muted-foreground;
+                                }
+                                
+                                Text {
+                                    text: I18n.t("common.this_month", I18n.locale_version);
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                }
+                            }
+                            
+                            Text {
+                                text: "89";
+                                color: Theme.foreground;
+                                font-size: Theme.font-size-lg;
+                                font-weight: 700;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        // 实时数据图表
+        HorizontalLayout {
+            spacing: Theme.spacing-lg;
+            
+            // 温度图表
+            temp-card := Card {
+                width: 400px;
+                height: 250px;
+                
+                VerticalLayout {
+                    padding: Theme.spacing-md;
+                    spacing: Theme.spacing-md;
+                    
+                    HorizontalLayout {
+                        spacing: Theme.spacing-sm;
+                        
+                        Icon {
+                            name: "thermometer";
+                            size: 20px;
+                            icon-color: Theme.warning;
+                        }
+                        
+                        Text {
+                            text: I18n.t("dashboard.temp_monitor", I18n.locale_version);
+                            color: Theme.foreground;
+                            font-size: Theme.font-size-lg;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        spacing: Theme.spacing-md;
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-xs;
+                            
+                            Text {
+                                text: I18n.t("dashboard.current_temp", I18n.locale_version);
+                                color: Theme.muted-foreground;
+                                font-size: Theme.font-size-sm;
+                            }
+                            
+                            Text {
+                                text: "23.5°C";
+                                color: Theme.foreground;
+                                font-size: Theme.font-size-xl;
+                                font-weight: 700;
+                            }
+                        }
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-xs;
+                            
+                            Text {
+                                text: I18n.t("dashboard.setpoint", I18n.locale_version);
+                                color: Theme.muted-foreground;
+                                font-size: Theme.font-size-sm;
+                            }
+                            
+                            Text {
+                                text: "25.0°C";
+                                color: Theme.foreground;
+                                font-size: Theme.font-size-xl;
+                                font-weight: 700;
+                            }
+                        }
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-xs;
+                            
+                            Text {
+                                text: I18n.t("dashboard.deviation", I18n.locale_version);
+                                color: Theme.muted-foreground;
+                                font-size: Theme.font-size-sm;
+                            }
+                            
+                            Text {
+                                text: "-1.5°C";
+                                color: Theme.warning;
+                                font-size: Theme.font-size-xl;
+                                font-weight: 700;
+                            }
+                        }
+                    }
+                    
+                    // 模拟图表
+                    Rectangle {
+                        height: 80px;
+                        background: Theme.muted;
+                        border-radius: Theme.radius;
+                        
+                        // 模拟数据点
+                        HorizontalLayout {
+                            padding-left: Theme.spacing-sm;
+                            padding-right: Theme.spacing-sm;
+                            spacing: 5px;
+                            
+                            for i in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] : Rectangle {
+                                width: 8px;
+                                height: (20 + Math.mod(i * 3, 60)) * 1px;
+                                background: Theme.warning;
+                                border-radius: 2px;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // 生产数据
+            production-card := Card {
+                height: 250px;
+                
+                VerticalLayout {
+                    padding: Theme.spacing-md;
+                    spacing: Theme.spacing-md;
+                    
+                    HorizontalLayout {
+                        spacing: Theme.spacing-sm;
+                        
+                        Icon {
+                            name: "factory";
+                            size: 20px;
+                            icon-color: Theme.primary;
+                        }
+                        
+                        Text {
+                            text: I18n.t("dashboard.production_stats", I18n.locale_version);
+                            color: Theme.foreground;
+                            font-size: Theme.font-size-lg;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        spacing: Theme.spacing-lg;
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            HorizontalLayout {
+                                spacing: Theme.spacing-xs;
+                                
+                                Icon {
+                                    name: "check";
+                                    size: 16px;
+                                    icon-color: Theme.success;
+                                }
+                                
+                                Text {
+                                    text: I18n.t("dashboard.good_items", I18n.locale_version);
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                }
+                            }
+                            
+                            Text {
+                                text: "1,245";
+                                color: Theme.success;
+                                font-size: Theme.font-size-xl;
+                                font-weight: 700;
+                            }
+                        }
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            HorizontalLayout {
+                                spacing: Theme.spacing-xs;
+                                
+                                Icon {
+                                    name: "x";
+                                    size: 16px;
+                                    icon-color: Theme.destructive;
+                                }
+                                
+                                Text {
+                                    text: I18n.t("dashboard.bad_items", I18n.locale_version);
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                }
+                            }
+                            
+                            Text {
+                                text: "12";
+                                color: Theme.destructive;
+                                font-size: Theme.font-size-xl;
+                                font-weight: 700;
+                            }
+                        }
+                        
+                        VerticalLayout {
+                            spacing: Theme.spacing-sm;
+                            
+                            HorizontalLayout {
+                                spacing: Theme.spacing-xs;
+                                
+                                Icon {
+                                    name: "percent";
+                                    size: 16px;
+                                    icon-color: Theme.info;
+                                }
+                                
+                                Text {
+                                    text: I18n.t("dashboard.pass_rate", I18n.locale_version);
+                                    color: Theme.muted-foreground;
+                                    font-size: Theme.font-size-sm;
+                                }
+                            }
+                            
+                            Text {
+                                text: "99.0%";
+                                color: Theme.info;
+                                font-size: Theme.font-size-xl;
+                                font-weight: 700;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

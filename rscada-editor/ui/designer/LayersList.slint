@@ -1,7 +1,8 @@
 import { VerticalBox, HorizontalBox, Button, ListView } from "std-widgets.slint";
-import { ComponentItem } from "common.slint";
+import { ComponentItem, WidgetProperty } from "common.slint";
 
 export component LayersList inherits Rectangle {
+    background: #000000;
     in property <[ComponentItem]> current_components: [];
     in-out property <string> selected_component_id: "";
     in-out property <string> selected_component_type: "";
@@ -10,8 +11,9 @@ export component LayersList inherits Rectangle {
     in-out property <length> prop_w: 0px;
     in-out property <length> prop_h: 0px;
     in-out property <string> prop_text: "";
-    in-out property <color> prop_color: black;
-    in-out property <string> prop_color_str: "black";
+    in-out property <color> prop_color: white;
+    in-out property <string> prop_color_str: "white";
+    in-out property <[WidgetProperty]> prop_properties: [];
 
     callback move_layer_up(int);
     callback move_layer_down(int);
@@ -26,7 +28,7 @@ export component LayersList inherits Rectangle {
         for item[i] in root.current_components : Rectangle {
             height: 40px;
             width: parent.width;
-            background: root.selected_component_id == item.id ? #e0efff : transparent;
+            background: root.selected_component_id == item.id ? #333333 : transparent;
             border-radius: 4px;
 
             TouchArea {
@@ -37,12 +39,13 @@ export component LayersList inherits Rectangle {
                     root.prop_y = item.y;
                     root.prop_w = item.width;
                     root.prop_h = item.height;
-                    root.prop_text = item.text;
                     root.prop_color = item.color;
                     root.prop_color_str = item.color_str;
+                    root.prop_text = item.text;
+                    root.prop_properties = item.properties;
                 }
             }
-
+            
             HorizontalBox {
                 padding-left: 3px;
                 spacing: 3px;
@@ -52,9 +55,9 @@ export component LayersList inherits Rectangle {
                     width: 28px;
                     border-radius: 2px;
                     border-width: 1px;
-                    border-color: #ccc;
-                    background: item.visible ? #fff : #eee;
-                    Text { text: item.visible ? "V" : "-"; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                    border-color: #555;
+                    background: item.visible ? #333 : #555;
+                    Text { text: item.visible ? "V" : "-"; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; color: white; }
                     TouchArea { clicked => { root.toggle_visible(i); } }
                 }
 
@@ -63,15 +66,15 @@ export component LayersList inherits Rectangle {
                     width: 28px;
                     border-radius: 2px;
                     border-width: 1px;
-                    border-color: #ccc;
-                    background: item.locked ? #eee : #fff;
-                    Text { text: item.locked ? "L" : "U"; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                    border-color: #555;
+                    background: item.locked ? #555 : #333;
+                    Text { text: item.locked ? "L" : "U"; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; color: white; }
                     TouchArea { clicked => { root.toggle_lock(i); } }
                 }
 
                 Text { 
                     text: item.type; 
-                    color: #888; 
+                    color: white; 
                     font-size: 10px;
                     vertical-alignment: center;
                     width: 40px;
@@ -80,6 +83,7 @@ export component LayersList inherits Rectangle {
                     text: item.text != "" ? item.text : item.id; 
                     overflow: elide;
                     vertical-alignment: center;
+                    color: white;
                 }
                 Rectangle { horizontal-stretch: 1; }
                 Button { text: "↑"; enabled: i > 0; clicked => { root.move_layer_up(i); } width: 28px; }

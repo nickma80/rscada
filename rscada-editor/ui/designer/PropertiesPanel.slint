@@ -1,7 +1,10 @@
-import { VerticalBox, HorizontalBox, LineEdit, ComboBox, Button, ScrollView } from "std-widgets.slint";
+import { VerticalBox, HorizontalBox, LineEdit, ComboBox, Button, ScrollView, CheckBox } from "std-widgets.slint";
+import { WidgetProperty, ComponentEvent } from "common.slint";
+import { I18n } from "../globals.slint";
 
 export component PropertiesPanel inherits Rectangle {
     width: 280px;
+    background: #252526;
 
     in-out property <string> selected_component_id: "";
     in-out property <string> selected_component_type: "";
@@ -11,15 +14,19 @@ export component PropertiesPanel inherits Rectangle {
     in-out property <length> prop_w: 0px;
     in-out property <length> prop_h: 0px;
     in-out property <string> prop_text: "";
-    in-out property <color> prop_color: black;
-    in-out property <string> prop_color_str: "black";
+    in-out property <color> prop_color: white;
+    in-out property <string> prop_color_str: "white";
+    in-out property <[WidgetProperty]> prop_properties: [];
+    in-out property <[ComponentEvent]> prop_events: [];
 
-    in property <[string]> scene_tag_device_model: [];
-    in-out property <int> current_scene_tag_device_index: 0;
-    in property <[string]> scene_tag_combo_model: [];
-    in-out property <int> current_scene_tag_index: -1;
+    in property <[string]> view_tag_device_model: [];
+    in-out property <int> current_view_tag_device_index: 0;
+    in property <[string]> view_tag_combo_model: [];
+    in-out property <int> current_view_tag_index: -1;
 
     callback update_component(string, length, length, length, length, string, string);
+    callback update_property(string, string, string); // component_id, property_id, new_value
+    callback update_event(string, string, string, string, string); // component_id, event_type, action_type, target, value
     callback delete_component(string);
     callback duplicate_component(string);
     callback select_tag_device_for_component(int);
@@ -30,48 +37,48 @@ export component PropertiesPanel inherits Rectangle {
         height: 100%;
         VerticalBox {
             alignment: start;
-            Text { text: "Properties"; font-weight: 700; }
+            Text { text: I18n.t("designer.props.title", I18n.locale_version); font-weight: 700; color: white; }
             
             if root.selected_component_id != "" : VerticalBox {
-                Text { text: "Geometry"; font-weight: 700; }
+                Text { text: I18n.t("designer.props.geometry", I18n.locale_version); font-weight: 700; color: white; }
                 HorizontalBox { 
                     spacing: 4px;
-                    Text { text: "X:"; vertical-alignment: center; } 
+                    Text { text: "X:"; vertical-alignment: center; color: white; } 
                     LineEdit { text: root.prop_x / 1px; edited => { root.prop_x = self.text.to-float() * 1px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } 
                     Button { text: "-"; width: 24px; clicked => { root.prop_x = root.prop_x - 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                     Button { text: "+"; width: 24px; clicked => { root.prop_x = root.prop_x + 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                 }
                 HorizontalBox { 
                     spacing: 4px;
-                    Text { text: "Y:"; vertical-alignment: center; } 
+                    Text { text: "Y:"; vertical-alignment: center; color: white; } 
                     LineEdit { text: root.prop_y / 1px; edited => { root.prop_y = self.text.to-float() * 1px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } 
                     Button { text: "-"; width: 24px; clicked => { root.prop_y = root.prop_y - 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                     Button { text: "+"; width: 24px; clicked => { root.prop_y = root.prop_y + 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                 }
                 HorizontalBox { 
                     spacing: 4px;
-                    Text { text: "W:"; vertical-alignment: center; } 
+                    Text { text: "W:"; vertical-alignment: center; color: white; } 
                     LineEdit { text: root.prop_w / 1px; edited => { root.prop_w = self.text.to-float() * 1px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } 
                     Button { text: "-"; width: 24px; clicked => { root.prop_w = root.prop_w - 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                     Button { text: "+"; width: 24px; clicked => { root.prop_w = root.prop_w + 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                 }
                 HorizontalBox { 
                     spacing: 4px;
-                    Text { text: "H:"; vertical-alignment: center; } 
+                    Text { text: "H:"; vertical-alignment: center; color: white; } 
                     LineEdit { text: root.prop_h / 1px; edited => { root.prop_h = self.text.to-float() * 1px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } 
                     Button { text: "-"; width: 24px; clicked => { root.prop_h = root.prop_h - 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                     Button { text: "+"; width: 24px; clicked => { root.prop_h = root.prop_h + 5px; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } }
                 }
                 
                 if root.selected_component_type == "text" || root.selected_component_type == "button" : VerticalBox {
-                    Text { text: "Text Properties"; font-weight: 700; }
-                    HorizontalBox { Text { text: "Content:"; vertical-alignment: center; } LineEdit { text: root.prop_text; edited => { root.prop_text = self.text; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } }
+                    Text { text: I18n.t("designer.props.text", I18n.locale_version); font-weight: 700; color: white; }
+                    HorizontalBox { Text { text: I18n.t("designer.props.content", I18n.locale_version); vertical-alignment: center; color: white; } LineEdit { text: root.prop_text; edited => { root.prop_text = self.text; root.update_component(root.selected_component_id, root.prop_x, root.prop_y, root.prop_w, root.prop_h, root.prop_color_str, root.prop_text); } } }
                 }
                 
                 if root.selected_component_type == "rect" || root.selected_component_type == "circle" || root.selected_component_type == "gauge" : VerticalBox {
-                    Text { text: "Style"; font-weight: 700; }
+                    Text { text: I18n.t("designer.props.style", I18n.locale_version); font-weight: 700; color: white; }
                     HorizontalBox {
-                        Text { text: "Color:"; vertical-alignment: center; }
+                        Text { text: I18n.t("designer.props.color", I18n.locale_version); vertical-alignment: center; color: white; }
                         Rectangle { width: 20px; height: 20px; background: root.prop_color; border-width: 1px; border-color: black; }
                     }
                     HorizontalBox {
@@ -84,31 +91,145 @@ export component PropertiesPanel inherits Rectangle {
                     }
                 }
 
-                Text { text: "Data Binding"; font-weight: 700; }
+                if root.prop_properties.length > 0 : VerticalBox {
+                    Text { text: I18n.t("designer.props.widget", I18n.locale_version); font-weight: 700; color: white; }
+                    for prop in root.prop_properties : VerticalBox {
+                        Text { text: prop.name; font-size: 10px; color: #ccc; }
+                        
+                        if prop.type == "bool" : CheckBox {
+                            checked: prop.value == "true";
+                            toggled => {
+                                root.update_property(root.selected_component_id, prop.id, self.checked ? "true" : "false");
+                            }
+                        }
+
+                        if prop.type == "string" : LineEdit {
+                            text: prop.value;
+                            edited => {
+                                root.update_property(root.selected_component_id, prop.id, self.text);
+                            }
+                        }
+
+                        if prop.type == "number" : LineEdit {
+                            text: prop.value;
+                            input-type: number;
+                            edited => {
+                                root.update_property(root.selected_component_id, prop.id, self.text);
+                            }
+                        }
+
+                        if prop.type == "color" : HorizontalBox {
+                            Rectangle {
+                                width: 24px;
+                                height: 24px;
+                                background: @linear-gradient(90deg, #f00 0%, #0f0 50%, #00f 100%); 
+                                border-width: 1px;
+                                border-color: #888;
+                                // Simple color picker simulation (just input for now)
+                            }
+                            LineEdit {
+                                text: prop.value;
+                                placeholder-text: "#RRGGBB";
+                                edited => {
+                                    root.update_property(root.selected_component_id, prop.id, self.text);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Text { text: I18n.t("designer.props.binding", I18n.locale_version); font-weight: 700; color: white; }
                 HorizontalBox {
-                    Text { text: "Device:"; vertical-alignment: center; }
+                    Text { text: I18n.t("designer.props.device", I18n.locale_version); vertical-alignment: center; color: white; }
                     ComboBox {
-                        model: root.scene_tag_device_model;
-                        current-index <=> root.current_scene_tag_device_index;
+                        model: root.view_tag_device_model;
+                        current-index <=> root.current_view_tag_device_index;
                         selected => { root.select_tag_device_for_component(self.current-index); }
                         width: 180px;
                     }
                 }
                 HorizontalBox {
-                    Text { text: "Tag:"; vertical-alignment: center; }
+                    Text { text: I18n.t("designer.props.tag", I18n.locale_version); vertical-alignment: center; color: white; }
                     ComboBox {
-                        model: root.scene_tag_combo_model;
-                        current-index <=> root.current_scene_tag_index;
+                        model: root.view_tag_combo_model;
+                        current-index <=> root.current_view_tag_index;
                         selected => { root.select_tag_for_component(self.current-index); }
                         width: 180px;
                     }
                 }
 
-                Text { text: "Actions"; font-weight: 700; }
-                HorizontalBox {
-                    Button { text: "Duplicate"; clicked => { root.duplicate_component(root.selected_component_id); } }
-                    Button { text: "Delete"; clicked => { root.delete_component(root.selected_component_id); } }
+                Text { text: I18n.t("designer.props.actions", I18n.locale_version); font-weight: 700; color: white; }
+                
+                for evt in root.prop_events : VerticalBox {
+                    Text { text: evt.event_type; color: #ccc; }
+                    HorizontalBox {
+                        Text { text: "Action:"; color: white; vertical-alignment: center; }
+                        ComboBox {
+                             model: ["None", "WriteTag", "SwitchView"];
+                             current-value: evt.action_type;
+                             selected => {
+                                 root.update_event(root.selected_component_id, evt.event_type, self.current-value, evt.target, evt.value);
+                             }
+                        }
+                    }
+                    if evt.action_type == "WriteTag" : VerticalBox {
+                        HorizontalBox {
+                            Text { text: "Tag ID:"; color: white; vertical-alignment: center; }
+                            LineEdit { 
+                                text: evt.target;
+                                edited => { root.update_event(root.selected_component_id, evt.event_type, evt.action_type, self.text, evt.value); }
+                            }
+                        }
+                        HorizontalBox {
+                            Text { text: "Value:"; color: white; vertical-alignment: center; }
+                            LineEdit { 
+                                text: evt.value;
+                                edited => { root.update_event(root.selected_component_id, evt.event_type, evt.action_type, evt.target, self.text); }
+                            }
+                        }
+                    }
+                     if evt.action_type == "SwitchView" : VerticalBox {
+                        HorizontalBox {
+                            Text { text: "View Name:"; color: white; vertical-alignment: center; }
+                            LineEdit { 
+                                text: evt.target;
+                                edited => { root.update_event(root.selected_component_id, evt.event_type, evt.action_type, self.text, evt.value); }
+                            }
+                        }
+                    }
                 }
+                
+                if root.prop_events.length == 0 : Button {
+                    text: "Add Click Event";
+                    clicked => {
+                        root.update_event(root.selected_component_id, "click", "WriteTag", "", "");
+                    }
+                }
+
+                HorizontalBox {
+                    Button { text: I18n.t("designer.props.duplicate", I18n.locale_version); clicked => { root.duplicate_component(root.selected_component_id); } }
+                    Button { text: I18n.t("common.delete", I18n.locale_version); clicked => { root.delete_component(root.selected_component_id); } }
+                }
+
+                HorizontalBox {
+                    Button {
+                        text: "+ Click";
+                        width: 60px;
+                        clicked => { root.update_event(root.selected_component_id, "click", "None", "", ""); }
+                    }
+                    Button {
+                        text: "+ Down";
+                        width: 60px;
+                        clicked => { root.update_event(root.selected_component_id, "mousedown", "None", "", ""); }
+                    }
+                    Button {
+                        text: "+ Up";
+                        width: 60px;
+                        clicked => { root.update_event(root.selected_component_id, "mouseup", "None", "", ""); }
+                    }
+                }
+
+                Rectangle { height: 20px; } // Spacer
             }
         }
     }

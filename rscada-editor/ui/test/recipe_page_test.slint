@@ -1,0 +1,61 @@
+import { Theme } from "../theme.slint";
+import { RecipeManagerPage } from "../pages/recipe_page.slint";
+import { RecipeData } from "../components/recipe_table.slint";
+import { TopBar } from "../components/topbar.slint";
+
+export component TestWindow inherits Window {
+    height: 800px;
+    title: "Recipe Manager Page Test";
+    background: Theme.background;
+
+    in-out property <[RecipeData]> test-recipes: [
+        { id: "recipe-001", name: "Standard_Process_A", description: "Standard production process for product A", param_count: 12, created_at: "2023-10-01" },
+        { id: "recipe-002", name: "High_Speed_Mix", description: "High speed mixing parameters", param_count: 5, created_at: "2023-10-05" },
+        { id: "recipe-003", name: "Maintenance_Mode", description: "Parameters for maintenance mode", param_count: 3, created_at: "2023-11-12" },
+    ];
+
+    HorizontalLayout {
+        height: 100%;
+        padding: Theme.spacing-lg;
+        spacing: Theme.spacing-lg;
+        
+        // Mock Sidebar
+        Rectangle {
+            width: 240px;
+            height: 100%;
+            border-color: Theme.border;
+            border-width: 1px;
+            horizontal-stretch: 0;
+            
+            Text {
+                text: "Sidebar Area";
+                color: Theme.muted-foreground;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            height: 100%;
+            TopBar {
+                height: 64px;
+                project-id: "demo-project";
+                run-clicked => { }
+                pause-clicked => { }
+            }
+            
+            RecipeManagerPage {
+                recipes: root.test-recipes;
+                
+                edit-recipe(index) => {
+                    debug("Edit recipe clicked, index:", index);
+                }
+                
+                delete-recipe(index) => {
+                    debug("Delete recipe clicked, index:", index);
+                }
+            }
+        }
+    }
+}

@@ -1,3 +1,18 @@
+export struct WidgetProperty {
+    id: string,
+    name: string,
+    type: string,
+    value: string,
+    description: string,
+}
+
+export struct ComponentEvent {
+    event_type: string,
+    action_type: string,
+    target: string,
+    value: string,
+}
+
 export struct ComponentItem {
     id: string,
     type: string,
@@ -11,4 +26,7 @@ export struct ComponentItem {
     tag_id: string,
     locked: bool,
     visible: bool,
+    svg_content: image,
+    properties: [WidgetProperty],
+    events: [ComponentEvent],
 }

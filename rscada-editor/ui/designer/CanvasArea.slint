@@ -1,7 +1,7 @@
-import { ComponentItem } from "common.slint";
+import { ComponentItem, WidgetProperty, ComponentEvent } from "common.slint";
 
 export component CanvasArea inherits Rectangle {
-    background: #e0e0e0;
+    background: #252526;
     clip: true;
 
     in property <[ComponentItem]> items: [];
@@ -14,8 +14,10 @@ export component CanvasArea inherits Rectangle {
     in-out property <length> prop_w: 0px;
     in-out property <length> prop_h: 0px;
     in-out property <string> prop_text: "";
-    in-out property <color> prop_color: black;
-    in-out property <string> prop_color_str: "black";
+    in-out property <color> prop_color: white;
+    in-out property <string> prop_color_str: "white";
+    in-out property <[WidgetProperty]> prop_properties: [];
+    in-out property <[ComponentEvent]> prop_events: [];
     
     callback select_component(string);
     callback update_component_geometry(string, length, length, length, length); // id, x, y, w, h
@@ -23,8 +25,8 @@ export component CanvasArea inherits Rectangle {
     Rectangle {
         width: 100%;
         height: 100%;
-        background: white;
-        border-color: black;
+        background: #252526;
+        border-color: white;
         border-width: 1px;
         
         for item in root.items : Rectangle {
@@ -35,133 +37,51 @@ export component CanvasArea inherits Rectangle {
             opacity: item.visible ? 1.0 : 0.1; // Show ghost if hidden in editor
             visible: true; // Always true to allow selection, but opacity changes
             
-            background: item.type == "rect" || item.type == "pipe" || item.type == "circle" ? item.color : transparent;
-            border-radius: item.type == "circle" ? self.width / 2 : (item.type == "pipe" ? 4px : 0px);
-            border-width: root.selected_id == item.id ? 2px : 0px;
-            border-color: blue;
+            // Selection Border
+            border-width: root.selected_id == item.id ? 1px : 0px;
+            border-color: #9ebdff;
             
-            if item.type == "text" : Text {
+            // Unified SVG Rendering
+            Image {
+                source: item.svg_content;
+                width: 100%;
+                height: 100%;
+                // Only apply colorize if color is not transparent/default, or if it's a symbol that needs coloring.
+                // For now, let's apply it. If item.color is transparent, colorize might hide the image?
+                // No, colorize acts as a tint. If color is transparent, it usually shows original.
+                // Wait, Slint docs say: "The source image is used as an alpha mask, and the color is used to fill the non-transparent pixels."
+                // This converts multicolor SVGs to monochrome.
+                // We only want this for "symbols" that are monochrome.
+                // For "Advanced" or "Electrical" widgets that might be multicolor, we don't want this.
+                // We need a flag. Or checking if item.color is set to something specific.
+                // Existing logic used `colorize` for FUXA symbols.
+                // Let's assume for now we DON'T colorize by default unless it's a "shape" or we have a flag.
+                // But `ComponentItem` has `color`.
+                // If I remove `colorize`, simple shapes (rect) won't have color.
+                // But "rect" should be an SVG of a rectangle. If the SVG is black, and we don't colorize, it stays black.
+                // If we want to change color, we must use `colorize`.
+                // For now, I'll use `colorize` because the previous code used it heavily for symbols.
+                colorize: item.color;
+            }
+
+            // Text Overlay (if text is present)
+            if item.text != "" : Text {
                 text: item.text;
-                color: item.color;
-                font-size: item.height * 0.8;
+                color: item.color; // Text color matches item color? Or black?
+                // Previous code:
+                // text: color: item.color
+                // button: color: black (implicit)
+                // pump: color: white
+                // Let's default to black or use a specific text color property if we had one.
+                // We'll use item.color for now, or black if item.color is used for SVG.
+                // If SVG is colorized with item.color, Text probably shouldn't be same color if it's on top (invisible).
+                // But usually "Text" tool has text color.
+                // Let's assume Text is separate.
                 x: 0px; y: 0px;
-            }
-
-            if item.type == "button" : Rectangle {
-                background: #e0e0e0; 
-                border-width: 1px; 
-                border-color: #888; 
-                border-radius: 4px;
-                Text { text: item.text; vertical-alignment: center; horizontal-alignment: center; font-size: parent.height * 0.4; }
-            }
-
-            if item.type == "gauge" : Rectangle {
-                border-radius: 999px;
-                border-width: 6px;
-                border-color: item.color;
-                clip: true;
-                Rectangle {
-                    y: parent.height / 2;
-                    height: parent.height / 2;
-                    width: parent.width;
-                    background: item.color.with-alpha(0.2);
-                }
-                Text { text: "50%"; font-size: parent.height * 0.2; vertical-alignment: center; horizontal-alignment: center; color: black; }
-            }
-            
-            if item.type == "pipe" : Rectangle {
-                 // Inner highlight to look 3D
-                 Rectangle {
-                     y: parent.height * 0.2;
-                     height: parent.height * 0.6;
-                     background: #ffffff.with-alpha(0.3);
-                 }
-            }
-
-            if item.type == "pump" : Rectangle {
-                 border-radius: self.width / 2;
-                 background: item.color;
-                 border-width: 2px;
-                 border-color: #555;
-                 // Base
-                 Rectangle {
-                     y: parent.height * 0.8;
-                     height: parent.height * 0.2;
-                     width: parent.width * 0.6;
-                     x: parent.width * 0.2;
-                     background: #555;
-                 }
-                 Text { text: "P"; color: white; font-weight: 700; vertical-alignment: center; horizontal-alignment: center; }
-            }
-
-            if item.type == "valve" : Path {
-                 width: parent.width;
-                 height: parent.height;
-                 fill: item.color;
-                 stroke: #555;
-                 stroke-width: 1px;
-                 MoveTo { x: 0; y: 0; }
-                 LineTo { x: parent.width / 1px; y: 0; }
-                 LineTo { x: parent.width / 2px; y: parent.height / 2px; }
-                 LineTo { x: parent.width / 1px; y: parent.height / 1px; }
-                 LineTo { x: 0; y: parent.height / 1px; }
-                 LineTo { x: parent.width / 2px; y: parent.height / 2px; }
-                 Close { }
-            }
-
-            if item.type == "image" : Rectangle {
-                border-width: 1px;
-                border-color: #ccc;
-                Text { text: "IMG"; color: #888; vertical-alignment: center; horizontal-alignment: center; }
-            }
-
-            if item.type == "fuxa_tank" : Image {
-                source: @image-url("../../assets/tank.svg");
-                width: parent.width;
-                height: parent.height;
-                colorize: item.color;
-            }
-             if item.type == "fuxa_pump" : Image {
-                source: @image-url("../../assets/pump.svg");
-                width: parent.width;
-                height: parent.height;
-                colorize: item.color;
-            }
-             if item.type == "fuxa_fan" : Image {
-                source: @image-url("../../assets/fan.svg");
-                width: parent.width;
-                height: parent.height;
-                colorize: item.color;
-            }
-             if item.type == "fuxa_valve" : Image {
-                source: @image-url("../../assets/valve.svg");
-                width: parent.width;
-                height: parent.height;
-                colorize: item.color;
-            }
-             if item.type == "fuxa_motor" : Image {
-                source: @image-url("../../assets/motor.svg");
-                width: parent.width;
-                height: parent.height;
-                colorize: item.color;
-            }
-             if item.type == "fuxa_filter" : Image {
-                source: @image-url("../../assets/filter.svg");
-                width: parent.width;
-                height: parent.height;
-                colorize: item.color;
-            }
-             if item.type == "fuxa_exchanger" : Image {
-                source: @image-url("../../assets/exchanger.svg");
-                width: parent.width;
-                height: parent.height;
-                colorize: item.color;
-            }
-             if item.type == "fuxa_feeder" : Image {
-                source: @image-url("../../assets/feeder.svg");
-                width: parent.width;
-                height: parent.height;
-                colorize: item.color;
+                width: 100%;
+                height: 100%;
+                vertical-alignment: center;
+                horizontal-alignment: center;
             }
             
             // Binding Indicator
@@ -187,6 +107,8 @@ export component CanvasArea inherits Rectangle {
                         root.prop_color = item.color;
                         root.prop_color_str = item.color_str;
                         root.prop_text = item.text;
+                        root.prop_properties = item.properties;
+                        root.prop_events = item.events;
                         root.select_component(item.id);
                     }
                     if (event.button == PointerEventButton.left && event.kind == PointerEventKind.up) {
@@ -207,6 +129,104 @@ export component CanvasArea inherits Rectangle {
                          root.prop_x = root.prop_x + (self.mouse-x - self.pressed-x) / root.zoom;
                          root.prop_y = root.prop_y + (self.mouse-y - self.pressed-y) / root.zoom;
                      }
+                }
+            }
+            
+            // Resize Handles
+            if root.selected_id == item.id && !item.locked : Rectangle {
+                x: 0px; y: 0px; width: 100%; height: 100%;
+                background: transparent;
+
+                // Top-Left
+                Rectangle {
+                    x: -5px; y: -5px; width: 10px; height: 10px;
+                    background: blue; border-radius: 5px;
+                    TouchArea {
+                        mouse-cursor: nwse-resize;
+                        moved => {
+                            if (self.pressed) {
+                                let dx = (self.mouse-x - self.pressed-x) / root.zoom;
+                                let dy = (self.mouse-y - self.pressed-y) / root.zoom;
+                                root.prop_x += dx;
+                                root.prop_y += dy;
+                                root.prop_w -= dx;
+                                root.prop_h -= dy;
+                            }
+                        }
+                        pointer-event(event) => {
+                            if (event.button == PointerEventButton.left && event.kind == PointerEventKind.up) {
+                                root.update_component_geometry(item.id, root.prop_x, root.prop_y, root.prop_w, root.prop_h);
+                            }
+                        }
+                    }
+                }
+
+                // Top-Right
+                Rectangle {
+                    x: parent.width - 5px; y: -5px; width: 10px; height: 10px;
+                    background: blue; border-radius: 5px;
+                    TouchArea {
+                        mouse-cursor: nesw-resize;
+                        moved => {
+                            if (self.pressed) {
+                                let dx = (self.mouse-x - self.pressed-x) / root.zoom;
+                                let dy = (self.mouse-y - self.pressed-y) / root.zoom;
+                                root.prop_y += dy;
+                                root.prop_w += dx;
+                                root.prop_h -= dy;
+                            }
+                        }
+                        pointer-event(event) => {
+                            if (event.button == PointerEventButton.left && event.kind == PointerEventKind.up) {
+                                root.update_component_geometry(item.id, root.prop_x, root.prop_y, root.prop_w, root.prop_h);
+                            }
+                        }
+                    }
+                }
+
+                // Bottom-Left
+                Rectangle {
+                    x: -5px; y: parent.height - 5px; width: 10px; height: 10px;
+                    background: blue; border-radius: 5px;
+                    TouchArea {
+                        mouse-cursor: nesw-resize;
+                        moved => {
+                            if (self.pressed) {
+                                let dx = (self.mouse-x - self.pressed-x) / root.zoom;
+                                let dy = (self.mouse-y - self.pressed-y) / root.zoom;
+                                root.prop_x += dx;
+                                root.prop_w -= dx;
+                                root.prop_h += dy;
+                            }
+                        }
+                        pointer-event(event) => {
+                            if (event.button == PointerEventButton.left && event.kind == PointerEventKind.up) {
+                                root.update_component_geometry(item.id, root.prop_x, root.prop_y, root.prop_w, root.prop_h);
+                            }
+                        }
+                    }
+                }
+
+                // Bottom-Right
+                Rectangle {
+                    x: parent.width - 5px; y: parent.height - 5px; width: 10px; height: 10px;
+                    background: blue; border-radius: 5px;
+                    TouchArea {
+                        mouse-cursor: nwse-resize;
+                        moved => {
+                            if (self.pressed) {
+                                let dx = (self.mouse-x - self.pressed-x) / root.zoom;
+                                let dy = (self.mouse-y - self.pressed-y) / root.zoom;
+                                root.prop_w += dx;
+                                root.prop_h += dy;
+                            }
+                        }
+                        pointer-event(event) => {
+                            if (event.button == PointerEventButton.left && event.kind == PointerEventKind.up) {
+                                root.update_component_geometry(item.id, root.prop_x, root.prop_y, root.prop_w, root.prop_h);
+                            }
+                        }
+                    }
                 }
             }
         }

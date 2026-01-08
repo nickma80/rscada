@@ -1,0 +1,61 @@
+import { Theme } from "../theme.slint";
+
+export struct TableColumn {
+    label: string,
+    width: length,
+}
+
+export component Table {
+    in property <[TableColumn]> columns: [];
+    in property <int> row-count: 0;
+    
+    callback cell-clicked(int /* row */, int /* col */);
+    
+    min-width: 400px;
+    min-height: 200px;
+    
+    Rectangle {
+        background: Theme.card;
+        border-radius: Theme.radius-lg;
+        border-width: 1px;
+        border-color: Theme.border;
+        drop-shadow-blur: 3px;
+        drop-shadow-color: #00000010;
+        drop-shadow-offset-y: 1px;
+        
+        VerticalLayout {
+            // Header
+            header-row := Rectangle {
+                height: 44px;
+                background: Theme.muted.with-alpha(0.5);
+                border-top-left-radius: Theme.radius-lg;
+                border-top-right-radius: Theme.radius-lg;
+                
+                HorizontalLayout {
+                    padding-left: Theme.spacing-lg;
+                    padding-right: Theme.spacing-lg;
+                    spacing: Theme.spacing-md;
+                    
+                    for col[idx] in columns : Rectangle {
+                        width: col.width;
+                        
+                        Text {
+                            text: col.label;
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+            
+            // Content area for rows (to be implemented with data binding)
+            content-area := Rectangle {
+                background: transparent;
+                
+                @children
+            }
+        }
+    }
+}

@@ -1,0 +1,48 @@
+import { Theme } from "../theme.slint";
+import { ViewDesignerPage } from "../pages/designer_page.slint";
+import { TopBar } from "../components/topbar.slint";
+
+export component TestWindow inherits Window {
+    title: "View Designer Page Test";
+    background: Theme.background;
+    height: 800px;
+    HorizontalLayout {
+        height: 100%;
+        padding: Theme.spacing-lg;
+        spacing: Theme.spacing-lg;
+        
+        // Mock Sidebar
+        Rectangle {
+            width: 240px;
+            height: 100%;
+            border-color: Theme.border;
+            border-width: 1px;
+            horizontal-stretch: 0;
+            
+            Text {
+                text: "Sidebar Area";
+                color: Theme.muted-foreground;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+        Rectangle {
+            height: 100%;
+            border-color: Theme.border;
+            border-width: 1px;
+            horizontal-stretch: 0;
+                VerticalLayout {
+                    height: 100%;
+                    TopBar {
+                    height: 64px;
+                    project-id: "demo-project";
+                    run-clicked => { }
+                    pause-clicked => { }
+                }
+                ViewDesignerPage {
+                    vertical-stretch: 1;
+                }
+            }
+        }
+    }
+}

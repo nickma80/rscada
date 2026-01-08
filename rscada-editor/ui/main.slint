@@ -1,302 +1,466 @@
-import { Button, VerticalBox, HorizontalBox, StandardTableView, LineEdit, ScrollView, ComboBox } from "std-widgets.slint";
-import { MenuBar } from "MenuBar.slint";
-import { WelcomeView } from "views/WelcomeView.slint";
-import { ProjectDashboard } from "views/ProjectDashboard.slint";
-import { DevicesView, DeviceInfo } from "views/DevicesView.slint";
-import { TagsView, TagInfo } from "views/TagsView.slint";
-import { SceneView } from "views/SceneView.slint";
-import { AlarmsView } from "views/AlarmsView.slint";
-import { UsersView } from "views/UsersView.slint";
-import { SceneDesigner } from "designer/SceneDesigner.slint";
-import { StatusBar } from "StatusBar.slint";
-import { ComponentItem } from "designer/common.slint";
+import { Theme } from "theme.slint";
+import { I18n } from "globals.slint";
+export { I18n }
 
-export component AppWindow inherits Window {
-    title: "RScada-Editor: " + (root.project_name == "" ? "Untitled" : root.project_name);
-    preferred-width: 1024px;
-    preferred-height: 768px;
-    min-width: 800px;
-    min-height: 600px;
+import { Button } from "components/button.slint";
+import { Input } from "components/input.slint";
+import { Card } from "components/card.slint";
+import { Icon } from "components/icon.slint";
+import { NavItem } from "components/nav_item.slint";
+import { DeviceTable, DeviceData } from "components/device_table.slint";
+import { ViewEditDialog } from "components/view_edit_dialog.slint";
+import { SettingsDialog } from "components/settings_dialog.slint";
+import { Dialog } from "components/dialog.slint";
+import { TagTable, TagData } from "components/tag_table.slint";
+import { AlarmTable, AlarmData } from "components/alarm_table.slint";
+import { UserTable, UserData } from "components/user_table.slint";
+import { RecipeTable, RecipeData } from "components/recipe_table.slint";
+import { SideBar } from "components/sidebar.slint";
+import { TopBar } from "components/topbar.slint";
+import { DeviceManagerPage } from "pages/device_page.slint";
+import { TagManagerPage } from "pages/tag_page.slint";
+import { AlarmManagerPage } from "pages/alarm_page.slint";
+import { UserManagerPage } from "pages/user_page.slint";
+import { RecipeManagerPage } from "pages/recipe_page.slint";
+import { ViewManagerPage, ViewData } from "pages/view_page.slint";
+import { DashboardPage } from "pages/dashboard_page.slint";
+import { ViewDesignerPage } from "pages/designer_page.slint";
+import { HomePage } from "pages/home_page.slint";
 
-    //menus
-    callback new_project();
-    callback open_project();
-    callback save_project();
-    callback publish_project();
-    callback run_project();
-    callback undo();
-    callback redo();
-    callback show_about();
+export component MainWindow inherits Window {
+    title: I18n.t("app.title", I18n.locale_version);
+    preferred-width: 1400px;
+    preferred-height: 900px;
+    background: Theme.background;
+    default-font-family: Theme.font-family;
     
-    //dashboard
+    // Navigation state
+    in-out property <string> current-page: "home";
+    in-out property <bool> sidebar-collapsed: false;
+    property <int> current-design-view-index: -1;
+    in-out property <[DeviceData]> devices: [
+        { id: "dev-001", name: "PLC_Main_Siemens", protocol: "S7", ip_address: "192.168.1.10", port: "102", status: "online" },
+        { id: "dev-002", name: "Remote_IO_Unit_A", protocol: "Modbus TCP", ip_address: "192.168.1.25", port: "502", status: "online" },
+        { id: "dev-003", name: "Energy_Meter_Gateway", protocol: "Modbus TCP", ip_address: "192.168.1.100", port: "502", status: "offline" },
+        { id: "dev-004", name: "OPC_UA_Server", protocol: "OPC UA", ip_address: "10.0.0.5", port: "4840", status: "online" },
+    ];
+    in-out property <[TagData]> tags: [
+        { id: "tag-001", name: "Main_Motor_Speed", device_name: "PLC_Main_Siemens", address: "DB100.DBX0.0", data_type: "Float", access: "Read/Write", value: "1450.0" },
+        { id: "tag-002", name: "Tank_Level", device_name: "Remote_IO_Unit_A", address: "DB200.DBW2", data_type: "Integer", access: "Read", value: "78" },
+        { id: "tag-003", name: "Valve_Open", device_name: "Energy_Meter_Gateway", address: "DB300.DBX4.0", data_type: "Boolean", access: "Read/Write", value: "true" },
+        { id: "tag-004", name: "Temperature", device_name: "OPC_UA_Server", address: "ns=2;s=Temperature", data_type: "Float", access: "Read", value: "23.5" },
+    ];
+    in-out property <[AlarmData]> alarms: [
+        { id: "alarm-001", tag_name: "Tank_Level", condition: "High", threshold: "90", priority: "Warning", message: "储罐液位过高", enabled: true },
+        { id: "alarm-002", tag_name: "Temperature", condition: "Low", threshold: "18", priority: "Critical", message: "温度过低报警", enabled: true },
+        { id: "alarm-003", tag_name: "Main_Motor_Speed", condition: "Equal", threshold: "0", priority: "Info", message: "电机停止", enabled: false },
+    ];
+    in-out property <[UserData]> users: [
+        { id: "user-001", name: "管理员", email: "admin@company.com", role: "Admin", status: "Active", last_login: "2024-01-05 10:30" },
+        { id: "user-002", name: "操作员", email: "operator@company.com", role: "Operator", status: "Active", last_login: "2024-01-05 09:15" },
+        { id: "user-003", name: "工程师", email: "engineer@company.com", role: "User", status: "Inactive", last_login: "2024-01-04 16:45" },
+    ];
+    in-out property <[RecipeData]> recipes: [
+        { id: "recipe-001", name: "产品A配方", description: "生产产品A的标准配方", param_count: 12, created_at: "2024-01-01 14:20" },
+        { id: "recipe-002", name: "产品B配方", description: "生产产品B的优化配方", param_count: 8, created_at: "2024-01-02 09:30" },
+        { id: "recipe-003", name: "调试配方", description: "用于设备调试的配方", param_count: 5, created_at: "2024-01-03 11:15" },
+    ];
+    in-out property <[ViewData]> views: [
+        { id: "view-001", name: "主控面板", description: "主控室HMI视图", view-type: "HMI", created-at: "2024-01-01 10:00", updated-at: "2024-01-04 15:30", is-active: true },
+        { id: "view-002", name: "设备监控", description: "实时设备状态监控", view-type: "Dashboard", created-at: "2024-01-02 09:15", updated-at: "2024-01-03 11:20", is-active: true },
+        { id: "view-003", name: "报警概览", description: "报警状态总览", view-type: "Report", created-at: "2024-01-03 14:20", updated-at: "2024-01-03 14:20", is-active: false },
+        { id: "view-004", name: "趋势分析", description: "历史数据趋势图表", view-type: "Trend", created-at: "2024-01-04 08:30", updated-at: "2024-01-04 10:45", is-active: true },
+    ];
+    in-out property <string> search-text: "";
+    in-out property <bool> show-delete-dialog: false;
+    in-out property <int> delete-device-index: -1;
+    
+    in-out property <bool> show-settings-dialog: false;
+    in-out property <string> settings-language: "简体中文";
+    in-out property <string> settings-project-path: "C:/Projects/ScadaProject";
+    
+    callback update-language(string);
 
-    // Device View
-    in property <[DeviceInfo]> project_devices: [];
-    in-out property <int> current_device_row: -1;
-    in property <[string]> device_protocol_model: [];
-    callback add_device();
-    callback update_device(string, string, string, int, bool);
-    callback delete_device(string);
-
-    //Tag View
-    
-    
-    callback get_device_tags(string);
-    callback add_tag(string, TagInfo);
-    callback update_tag(string, TagInfo);
-    callback delete_tag(string, string);
-    callback add_scene(string);
-    callback select_device_for_alarms(int);
-    callback add_alarm(int, int, string, string, string, string);
-    callback add_user(string, string, string);
-    callback update_user(string, string, string, string);
-    callback update_project_info(string, string);
-    
-    // View Designer Callbacks
-    callback open_scene_designer(int); // scene_index
-    callback add_component(string); // type
-    callback update_component(string, length, length, length, length, string, string); // id, x, y, w, h, color, text
-    callback save_current_scene();
-    callback select_component(string); // id
-    callback move_layer_up(int);
-    callback move_layer_down(int);
-    callback delete_component(string);
-    callback select_tag_for_component(int);
-    callback bring_layer_to_front(int);
-    callback send_layer_to_back(int);
-    callback duplicate_component(string);
-    callback select_tag_device_for_component(int);
-    callback align_center_h();
-    callback align_center_v();
-    callback align_left();
-    callback align_right();
-    callback align_top();
-    callback align_bottom();
-    
-    callback toggle_layer_lock(int);
-    callback toggle_layer_visible(int);
-
-    // Properties
-    in property <bool> has_project: false;
-    in property <int> total_tag_count: 0;
-    in property <string> status_text: "Ready";
-    in property <string> project_name: "Untitled";
-    in property <string> project_description: "";
-    
-    in property <[[StandardListViewItem]]> scene_rows: [];
-    in property <[[StandardListViewItem]]> alarm_rows: [];
-    in property <[[StandardListViewItem]]> user_rows: [];
-    
-    // Tag View Properties
-    in property <[string]> project_device_names: [];
-    in property <[string]> project_device_ids: [];
-    in property <[TagInfo]> tags: [];
-    in-out property <int> current_device_combo_index: -1;
-    // in property <[string]> alarm_device_combo_model: [];
-    in property <[string]> alarm_tag_combo_model: [];
-    in-out property <int> current_alarm_device_index: -1;
-    in-out property <int> current_alarm_tag_index: -1;
-    in property <[string]> alarm_level_model: ["info", "warning", "critical"];
-    in property <[string]> alarm_condition_model: ["HighHigh","High","Low","LowLow","Equal","NotEqual","True","False","Change"];
-    property <int> current_alarm_level_index: 0;
-    property <int> current_alarm_condition_index: 0;
-    
-    // With Project Opened
-    // View State: 0=Dashboard, 1=Devices, 2=Tags, 3=Views, 4=Alarms, 5=Users, 10=Designer
-    in-out property <int> current_view: 0;
-    
-    // Input buffers
-    // property <string> new_tag_name: "";
-    // property <string> new_tag_address: "";
-    property <string> new_scene_name: "";
-    property <string> new_alarm_name: "";
-    property <string> new_alarm_threshold: "";
-    
-    // Selection state
-    in-out property <int> selected_scene_index: -1;
-
-    // View Designer State
-    in property <[ComponentItem]> current_components: [];
-    in property <string> current_editing_scene_name: "";
-    in-out property <string> selected_component_id: "";
-    in-out property <string> selected_component_type: "";
-    in property <[string]> scene_tag_combo_model: [];
-    in property <int> current_scene_tag_index: -1;
-    in property <[string]> scene_tag_device_model: [];
-    in property <int> current_scene_tag_device_index: 0;
-    
-    // Properties for binding to right panel
-    in-out property <length> prop_x: 0px;
-    in-out property <length> prop_y: 0px;
-    in-out property <length> prop_w: 0px;
-    in-out property <length> prop_h: 0px;
-    in-out property <string> prop_text: "";
-    in-out property <color> prop_color: black;
-    in-out property <string> prop_color_str: "black";
-
-    VerticalLayout {
-        MenuBar {
-            new_project => { root.new_project(); }
-            open_project => { root.open_project(); }
-            save_project => { root.save_project(); }
-            undo => { root.undo(); }
-            redo => { root.redo(); }
-            run_project => { root.run_project(); }
-            publish_project => { root.publish_project(); }
-            show_about => { root.show_about(); }
-            go_dashboard => { root.current_view = 0; }
-            go_devices => { root.current_view = 1; }
-            go_tags => { root.current_view = 2; }
-            go_views => { root.current_view = 3; }
-            go_alarms => { root.current_view = 4; }
-            go_users => { root.current_view = 5; }
-        }
-
-        HorizontalBox {
-            vertical-stretch: 1;
+    //Layout
+    //Horizontal Layout
+    //Sidebar：240px
+    //Main content area
+    //Vertical Layout
+    //Top bar
+    // page content area
+    HorizontalLayout {
+        height: 100%;
+        //sidebar
+        if (root.current-page != "home") : SideBar {
+            current-page: root.current-page;
+            collapsed: root.sidebar-collapsed;
             
-            // No Project Open - Welcome View
-            if !root.has_project : WelcomeView {
-                new_project => { root.new_project(); }
-                open_project => { root.open_project(); }
+            page-changed(page) => {
+                root.current-page = page;
             }
-            //With Project Opened
-            // Main Content Area
-            if root.has_project : Rectangle {
-                horizontal-stretch: 1;
-                vertical-stretch: 1;
-                background: white;
-                border-color: #cccccc;
-                border-width: 1px;
-                
-                // Dashboard (View 0)
-                if root.current_view == 0 : ProjectDashboard {
-                    device_count: root.project_devices.length;
-                    tag_count: root.total_tag_count;
-                    scene_count: root.scene_rows.length;
-                    alarm_count: root.alarm_rows.length;
-                    user_count: root.user_rows.length;
-                    project_name: root.project_name;
-                    project_description: root.project_description;
-                    navigate_to(idx) => { root.current_view = idx; }
-                    update_project_info(name, desc) => { root.update_project_info(name, desc); }
-                }
-
-                if root.current_view == 1 : VerticalBox {
-                    DevicesView {
-                        devices: root.project_devices;
-                        current_row <=> root.current_device_row;
-                        protocol_model: root.device_protocol_model;
-                        add_device => { root.add_device(); }
-                        go_back => { root.current_view = 0; }
-                        update_device(id, name, desc, proto_index, enabled) => { root.update_device(id, name, desc, proto_index, enabled); }
-                        delete_device(id) => { root.delete_device(id); }
-                    }
-                }
-                
-                if root.current_view == 2 : VerticalBox {
-                    TagsView {
-                        device_combo_model: root.project_device_names;
-                        device_ids: root.project_device_ids;
-                        current_device_combo_index <=> root.current_device_combo_index;
-                        tags: root.tags;
-                        get_device_tags(id) => { root.get_device_tags(id); }
-                        add_tag(id, info) => { root.add_tag(id, info); }
-                        update_tag(id, info) => { root.update_tag(id, info); }
-                        delete_tag(device_id, tag_id) => { root.delete_tag(device_id, tag_id); }
-                        go_back => { root.current_view = 0; }
-                    }
-                }
-                
-                if root.current_view == 3 : VerticalBox {
-                    SceneView {
-                        scene_rows: root.scene_rows;
-                        selected_scene_index <=> root.selected_scene_index;
-                        new_scene_name <=> root.new_scene_name;
-                        add_scene(name) => { root.add_scene(name); }
-                        open_scene_designer(index) => { root.open_scene_designer(index); }
-                        go_back => { root.current_view = 0; }
-                    }
-                }
-                
-                if root.current_view == 4 : VerticalBox {
-                    AlarmsView {
-                        alarm_device_combo_model: root.project_device_names;
-                        current_alarm_device_index <=> root.current_alarm_device_index;
-                        alarm_tag_combo_model: root.alarm_tag_combo_model;
-                        current_alarm_tag_index <=> root.current_alarm_tag_index;
-                        alarm_level_model: root.alarm_level_model;
-                        alarm_condition_model: root.alarm_condition_model;
-                        current_alarm_level_index <=> root.current_alarm_level_index;
-                        current_alarm_condition_index <=> root.current_alarm_condition_index;
-                        new_alarm_name <=> root.new_alarm_name;
-                        new_alarm_threshold <=> root.new_alarm_threshold;
-                        alarm_rows: root.alarm_rows;
-                        select_device_for_alarms(index) => { root.select_device_for_alarms(index); }
-                        add_alarm(device_index, tag_index, name, level_str, cond_str, threshold_str) => { root.add_alarm(device_index, tag_index, name, level_str, cond_str, threshold_str); }
-                        go_back => { root.current_view = 0; }
-                    }
-                }
-
-                if root.current_view == 5 : VerticalBox {
-                    UsersView {
-                        user_rows: root.user_rows;
-                        add_user(username, password, role) => { root.add_user(username, password, role); }
-                        update_user(id, username, password, role) => { root.update_user(id, username, password, role); }
-                        go_back => { root.current_view = 0; }
-                    }
-                }
-                
-                if root.current_view == 10 : VerticalBox {
-                    SceneDesigner {
-                        current_components: root.current_components;
-                        current_editing_scene_name: root.current_editing_scene_name;
-                        selected_component_id <=> root.selected_component_id;
-                        selected_component_type <=> root.selected_component_type;
-                        scene_tag_combo_model: root.scene_tag_combo_model;
-                        current_scene_tag_index: root.current_scene_tag_index;
-                        scene_tag_device_model: root.scene_tag_device_model;
-                        current_scene_tag_device_index: root.current_scene_tag_device_index;
-                        prop_x <=> root.prop_x;
-                        prop_y <=> root.prop_y;
-                        prop_w <=> root.prop_w;
-                        prop_h <=> root.prop_h;
-                        prop_text <=> root.prop_text;
-                        prop_color <=> root.prop_color;
-                        prop_color_str <=> root.prop_color_str;
-                        add_component(type) => { root.add_component(type); }
-                        update_component(id, x, y, w, h, color, text) => { root.update_component(id, x, y, w, h, color, text); }
-                        save_current_scene => { root.save_current_scene(); }
-                        select_component(id) => { root.select_component(id); }
-                        move_layer_up(i) => { root.move_layer_up(i); }
-                        move_layer_down(i) => { root.move_layer_down(i); }
-                        delete_component(id) => { root.delete_component(id); }
-                        select_tag_for_component(index) => { root.select_tag_for_component(index); }
-                        bring_layer_to_front(i) => { root.bring_layer_to_front(i); }
-                        send_layer_to_back(i) => { root.send_layer_to_back(i); }
-                        toggle_layer_lock(i) => { root.toggle_layer_lock(i); }
-                        toggle_layer_visible(i) => { root.toggle_layer_visible(i); }
-                        duplicate_component(id) => { root.duplicate_component(id); }
-                        select_tag_device_for_component(index) => { root.select_tag_device_for_component(index); }
-                        align_center_h => { root.align_center_h(); }
-                        align_center_v => { root.align_center_v(); }
-                        align_left => { root.align_left(); }
-                        align_right => { root.align_right(); }
-                        align_top => { root.align_top(); }
-                        align_bottom => { root.align_bottom(); }
-                        close_designer => { root.current_view = 3; }
-                    }
-                }
-
-                // Placeholder for others
-                if root.current_view > 5 && root.current_view != 10 : Text {
-                    text: "Not implemented yet";
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
+            
+            collapse-toggled => {
+                root.sidebar-collapsed = !root.sidebar-collapsed;
             }
         }
+        //main content area
+        VerticalLayout {
+            horizontal-stretch: 1;
+            //top bar
+            if (root.current-page != "home") : TopBar {
+                height: 64px;
+                project-id: "demo-project";
+                run-clicked => { }
+                pause-clicked => { }
+                settings-clicked => { root.show-settings-dialog = true; }
+            }
+            // page content area
+            content := Rectangle {
+                height: 100%;
+                background: Theme.muted.with-alpha(0.3);
+                VerticalLayout {
+                        padding: Theme.spacing-xl;
+                        spacing: Theme.spacing-xl;
+                            
+                        if (current-page == "home") : HomePage {
+                            new-project => {
+                                root.current-page = "devices";
+                            }
+                            open-project => {
+                                root.current-page = "devices";
+                            }
+                            project-selected(path) => {
+                                root.current-page = "devices";
+                            }
+                        }
 
-        StatusBar { status_text: root.status_text; }
-    }
-}
+                        if (current-page == "devices") : DeviceManagerPage {
+                            devices: root.devices;
+                            search-text <=> root.search-text;
+                            
+                            edit-device(index) => {
+                                debug("Edit device at index: ", index);
+                            }
+                            
+                            delete-device(index) => {
+                                delete-device-index = index;
+                                show-delete-dialog = true;
+                            }
+                        }
+
+                        if (current-page == "tags") : TagManagerPage {
+                            tags: root.tags;
+                            search-text <=> root.search-text;
+                            
+                            edit-tag(index) => {
+                                debug("Edit tag at index: ", index);
+                            }
+                            
+                            delete-tag(index) => {
+                                debug("Delete tag at index: ", index);
+                            }
+                        }
+                        
+                        if (current-page == "alarms") : AlarmManagerPage {
+                            alarms: root.alarms;
+                            search-text <=> root.search-text;
+                                                    
+                            edit-alarm(index) => {
+                                debug("Edit alarm at index: ", index);
+                            }
+                                                    
+                            delete-alarm(index) => {
+                                debug("Delete alarm at index: ", index);
+                            }
+                                                    
+                            toggle-alarm-enabled(index) => {
+                                debug("Toggle alarm at index: ", index);
+                            }
+                        }
+                                                
+                        if (current-page == "users") : UserManagerPage {
+                            users: root.users;
+                            search-text <=> root.search-text;
+                                                    
+                            edit-user(index) => {
+                                debug("Edit user at index: ", index);
+                            }
+                                                    
+                            delete-user(index) => {
+                                debug("Delete user at index: ", index);
+                            }
+                                                    
+                            toggle-user-status(index) => {
+                                debug("Toggle user status at index: ", index);
+                            }
+                        }
+                                                
+                        if (current-page == "recipes") : RecipeManagerPage {
+                            recipes: root.recipes;
+                            search-text <=> root.search-text;
+                                                    
+                            edit-recipe(index) => {
+                                debug("Edit recipe at index: ", index);
+                            }
+                                                    
+                            delete-recipe(index) => {
+                                debug("Delete recipe at index: ", index);
+                            }
+                        }
+                        
+                        if (current-page == "views") : ViewManagerPage {
+                            views: root.views;
+                            search-text <=> root.search-text;
+                            
+                            edit-view(index) => {
+                                debug("Edit view at index: ", index);
+                                // 在实际应用中，这里会打开编辑对话框并传递数据
+                            }
+                            
+                            delete-view(index) => {
+                                debug("Delete view at index: ", index);
+                                // 在实际应用中，这里会从数组中移除视图
+                            }
+                            
+                            toggle-view(index) => {
+                                debug("Toggle view at index: ", index);
+                                // 在实际应用中，这里会切换视图的激活状态
+                            }
+                            
+                            preview-view(index) => {
+                                debug("Preview view at index: ", index);
+                                // 在实际应用中，这里会打开视图预览
+                            }
+                            
+                            create-view(data) => {
+                                debug("Create view: ", data.name);
+                                // 在实际应用中，这里会添加新视图到数组
+                            }
+                            
+                            update-view(data) => {
+                                debug("Update view: ", data.name);
+                                // 在实际应用中，这里会更新数组中的视图
+                            }
+                            
+                            design-clicked(index) => {
+                                debug("Design view at index: ", index);
+                                root.current-design-view-index = index;
+                                root.current-page = "view-designer";
+                            }
+                        }
+
+                        if (current-page == "dashboard") : DashboardPage {
+                        }
+
+                        if (current-page == "view-designer") : ViewDesignerPage {
+                        }
+                }
+            }//end page content area
+            SettingsDialog {
+                show: root.show-settings-dialog;
+                language <=> root.settings-language;
+                project-path <=> root.settings-project-path;
+                
+                close-clicked => {
+                    root.show-settings-dialog = false;
+                }
+                
+                save-clicked => {
+                    root.show-settings-dialog = false;
+                    I18n.set_locale(root.settings-language);
+                }
+            }
+        }//end main content area
+            
+    } 
+}//end window
+//         HorizontalLayout {
+//             // Sidebar：240px
+//             if (root.current-page != "home") : SideBar {
+//                 current-page: root.current-page;
+//                 collapsed: root.sidebar-collapsed;
+                
+//                 page-changed(page) => {
+//                     root.current-page = page;
+//                 }
+                
+//                 collapse-toggled => {
+//                     root.sidebar-collapsed = !root.sidebar-collapsed;
+//                 }
+//             }
+            
+//         // Main content area
+//         VerticalLayout {
+//             height: 100%;
+//             horizontal-stretch: 1;
+//                 // Top bar
+//                 if (root.current-page != "home") : TopBar {
+//                     width: 100%;
+//                     project-id: "demo-project";
+//                     run-clicked => { }
+//                     pause-clicked => { }
+//                     settings-clicked => { root.show-settings-dialog = true; }
+//                 }
+                
+//                 // Content area
+//                 content := Rectangle {
+//                     height: 100%;
+//                     width: 100%;
+//                     background: Theme.muted.with-alpha(0.3);
+                    
+//                     VerticalLayout {
+//                         padding: Theme.spacing-xl;
+//                         spacing: Theme.spacing-xl;
+                            
+//                         if (current-page == "devices") : DeviceManagerPage {
+//                             devices: root.devices;
+//                             search-text <=> root.search-text;
+                            
+//                             edit-device(index) => {
+//                                 debug("Edit device at index: ", index);
+//                             }
+                            
+//                             delete-device(index) => {
+//                                 delete-device-index = index;
+//                                 show-delete-dialog = true;
+//                             }
+//                         }
+                        
+//                         if (current-page == "tags") : TagManagerPage {
+//                             tags: root.tags;
+//                             search-text <=> root.search-text;
+                            
+//                             edit-tag(index) => {
+//                                 debug("Edit tag at index: ", index);
+//                             }
+                            
+//                             delete-tag(index) => {
+//                                 debug("Delete tag at index: ", index);
+//                             }
+//                         }
+                        
+//                         if (current-page == "alarms") : AlarmManagerPage {
+//                             alarms: root.alarms;
+//                             search-text <=> root.search-text;
+                                                    
+//                             edit-alarm(index) => {
+//                                 debug("Edit alarm at index: ", index);
+//                             }
+                                                    
+//                             delete-alarm(index) => {
+//                                 debug("Delete alarm at index: ", index);
+//                             }
+                                                    
+//                             toggle-alarm-enabled(index) => {
+//                                 debug("Toggle alarm at index: ", index);
+//                             }
+//                         }
+                                                
+//                         if (current-page == "users") : UserManagerPage {
+//                             users: root.users;
+//                             search-text <=> root.search-text;
+                                                    
+//                             edit-user(index) => {
+//                                 debug("Edit user at index: ", index);
+//                             }
+                                                    
+//                             delete-user(index) => {
+//                                 debug("Delete user at index: ", index);
+//                             }
+                                                    
+//                             toggle-user-status(index) => {
+//                                 debug("Toggle user status at index: ", index);
+//                             }
+//                         }
+                                                
+//                         if (current-page == "recipes") : RecipeManagerPage {
+//                             recipes: root.recipes;
+//                             search-text <=> root.search-text;
+                                                    
+//                             edit-recipe(index) => {
+//                                 debug("Edit recipe at index: ", index);
+//                             }
+                                                    
+//                             delete-recipe(index) => {
+//                                 debug("Delete recipe at index: ", index);
+//                             }
+//                         }
+                        
+//                         if (current-page == "views") : ViewManagerPage {
+//                             views: root.views;
+//                             search-text <=> root.search-text;
+                            
+//                             edit-view(index) => {
+//                                 debug("Edit view at index: ", index);
+//                                 // 在实际应用中，这里会打开编辑对话框并传递数据
+//                             }
+                            
+//                             delete-view(index) => {
+//                                 debug("Delete view at index: ", index);
+//                                 // 在实际应用中，这里会从数组中移除视图
+//                             }
+                            
+//                             toggle-view(index) => {
+//                                 debug("Toggle view at index: ", index);
+//                                 // 在实际应用中，这里会切换视图的激活状态
+//                             }
+                            
+//                             preview-view(index) => {
+//                                 debug("Preview view at index: ", index);
+//                                 // 在实际应用中，这里会打开视图预览
+//                             }
+                            
+//                             create-view(data) => {
+//                                 debug("Create view: ", data.name);
+//                                 // 在实际应用中，这里会添加新视图到数组
+//                             }
+                            
+//                             update-view(data) => {
+//                                 debug("Update view: ", data.name);
+//                                 // 在实际应用中，这里会更新数组中的视图
+//                             }
+                            
+//                             design-clicked(index) => {
+//                                 debug("Design view at index: ", index);
+//                                 root.current-design-view-index = index;
+//                                 root.current-page = "view-designer";
+//                             }
+//                         }
+
+//                         if (current-page == "dashboard") : DashboardPage {
+//                         }
+
+//                         if (current-page == "view-designer") : ViewDesignerPage {
+//                         }
+                        
+//                         if (current-page == "home") : HomePage {
+//                             new-project => {
+//                                 root.current-page = "devices";
+//                             }
+//                             open-project => {
+//                                 root.current-page = "devices";
+//                             }
+//                             project-selected(path) => {
+//                                 root.current-page = "devices";
+//                             }
+//                         }
+//                     }
+//                 }
+//             }
+//         }
+
+//         // SettingsDialog {
+//         //     show: root.show-settings-dialog;
+//         //     language <=> root.settings-language;
+//         //     project-path <=> root.settings-project-path;
+            
+//         //     close-clicked => {
+//         //         root.show-settings-dialog = false;
+//         //     }
+            
+//         //     save-clicked => {
+//         //         root.show-settings-dialog = false;
+//         //     }
+//         // }
+//     } //rectangle
+// }//main widwindow

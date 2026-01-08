@@ -1,6 +1,7 @@
 import { VerticalBox, HorizontalBox, Button, ScrollView } from "std-widgets.slint";
-import { ComponentItem } from "common.slint";
+import { ComponentItem, WidgetProperty } from "common.slint";
 import { LayersList } from "LayersList.slint";
+import { I18n } from "../globals.slint";
 
 export component LayersWindow inherits Rectangle {
     in-out property <length> window-x: 0px;
@@ -16,8 +17,9 @@ export component LayersWindow inherits Rectangle {
     in-out property <length> prop_w: 0px;
     in-out property <length> prop_h: 0px;
     in-out property <string> prop_text: "";
-    in-out property <color> prop_color: black;
-    in-out property <string> prop_color_str: "black";
+    in-out property <color> prop_color: white;
+    in-out property <string> prop_color_str: "white";
+    in-out property <[WidgetProperty]> prop_properties: [];
 
     callback move_layer_up(int);
     callback move_layer_down(int);
@@ -30,8 +32,8 @@ export component LayersWindow inherits Rectangle {
     y: root.window-y;
     width: 300px;
     height: 400px;
-    background: white;
-    border-color: #ccc;
+    background: #000000;
+    border-color: #444;
     border-width: 1px;
     border-radius: 4px;
     drop-shadow-blur: 10px;
@@ -47,19 +49,19 @@ export component LayersWindow inherits Rectangle {
         Rectangle {
             vertical-stretch: 0;
             height: 30px;
-            background: #e0e0e0;
+            background: #222;
             border-top-left-radius: 4px;
             border-top-right-radius: 4px;
 
             HorizontalBox {
                 padding: 5px;
-                Text { text: "Layers"; font-weight: 700; vertical-alignment: center; }
+                Text { text: I18n.t("designer.layers.title", I18n.locale_version); font-weight: 700; vertical-alignment: center; color: white; }
                 Rectangle { horizontal-stretch: 1; }
                 TouchArea {
                     width: 20px;
                     height: 20px;
                     clicked => { root.close_window(); }
-                    Text { text: "X"; font-weight: 700; color: #555; vertical-alignment: center; horizontal-alignment: center; }
+                    Text { text: "X"; font-weight: 700; color: white; vertical-alignment: center; horizontal-alignment: center; }
                 }
             }
 
@@ -88,6 +90,7 @@ export component LayersWindow inherits Rectangle {
                 prop_text <=> root.prop_text;
                 prop_color <=> root.prop_color;
                 prop_color_str <=> root.prop_color_str;
+                prop_properties <=> root.prop_properties;
                 move_layer_up(i) => { root.move_layer_up(i); }
                 move_layer_down(i) => { root.move_layer_down(i); }
                 bring_layer_to_front(i) => { root.bring_layer_to_front(i); }

@@ -1,0 +1,50 @@
+import { Theme } from "../theme.slint";
+
+export component Button {
+    in property <string> text: "Button";
+    in property <bool> primary: false;
+    in property <bool> destructive: false;
+    in property <bool> disabled: false;
+    
+    callback clicked;
+    
+    min-width: 80px;
+    min-height: 36px;
+    
+    states [
+        pressed when touch.pressed && !disabled: {
+            bg.background: primary ? Theme.primary.darker(0.1) : Theme.secondary.darker(0.05);
+        }
+        hover when touch.has-hover && !disabled: {
+            bg.background: primary ? Theme.primary.darker(0.05) : Theme.muted;
+        }
+        disabled when disabled: {
+            bg.opacity: 0.5;
+            label.color: Theme.muted-foreground;
+        }
+    ]
+    
+    bg := Rectangle {
+        border-radius: Theme.radius;
+        background: primary ? Theme.primary : (destructive ? Theme.destructive : Theme.secondary);
+        
+        animate background { duration: 150ms; }
+        
+        label := Text {
+            text: root.text;
+            color: primary ? Theme.primary-foreground : (destructive ? Theme.destructive-foreground : Theme.secondary-foreground);
+            font-size: Theme.font-size-sm;
+            font-weight: 500;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    
+    touch := TouchArea {
+        clicked => {
+            if (!root.disabled) {
+                root.clicked();
+            }
+        }
+    }
+}

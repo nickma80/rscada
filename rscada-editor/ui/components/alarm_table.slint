@@ -1,0 +1,381 @@
+import { Theme } from "../theme.slint";
+import { I18n } from "../globals.slint";
+
+export struct AlarmData {
+    id: string,
+    tag_name: string,
+    condition: string, // "Low" | "High" | "Equal" | "Change"
+    threshold: string,
+    priority: string,  // "Info" | "Warning" | "Critical"
+    message: string,
+    enabled: bool,
+}
+
+export component AlarmTable {
+    in property <[AlarmData]> alarms: [];
+    
+    callback edit-clicked(int /* index */);
+    callback delete-clicked(int /* index */);
+    callback toggle-enabled(int /* index */);
+    
+    min-height: 400px;
+
+    private property <length> col-tag-min-width: 150px;
+    private property <float> col-tag-stretch: 0.3;
+    private property <length> col-condition-width: 100px;
+    private property <length> col-threshold-width: 100px;
+    private property <length> col-priority-width: 100px;
+    private property <length> col-message-min-width: 200px;
+    private property <float> col-message-stretch: 0.4;
+    private property <length> col-status-width: 80px;
+    private property <length> col-action-min-width: 140px;
+    private property <float> col-action-stretch: 0.3;
+    
+    Rectangle {
+        background: Theme.card;
+        border-radius: Theme.radius-lg;
+        border-width: 1px;
+        border-color: Theme.border;
+        drop-shadow-blur: 3px;
+        drop-shadow-color: #00000010;
+        drop-shadow-offset-y: 1px;
+        
+        VerticalLayout {
+            // Header
+            header := Rectangle {
+                height: 48px;
+                background: Theme.muted.with-alpha(0.5);
+                border-top-left-radius: Theme.radius-lg;
+                border-top-right-radius: Theme.radius-lg;
+                
+                HorizontalLayout {
+                    padding-left: Theme.spacing-lg;
+                    padding-right: Theme.spacing-lg;
+                    spacing: Theme.spacing-md;
+                    
+                    HorizontalLayout {
+                        min-width: col-tag-min-width;
+                        horizontal-stretch: col-tag-stretch;
+                        alignment: center;
+                        Text {
+                            text: I18n.t("alarm.table.tag", I18n.locale_version);
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        width: col-condition-width;
+                        alignment: center;
+                        Text {
+                            text: I18n.t("alarm.table.condition", I18n.locale_version);
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        width: col-threshold-width;
+                        alignment: center;
+                        Text {
+                            text: I18n.t("alarm.table.threshold", I18n.locale_version);
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        width: col-priority-width;
+                        alignment: center;
+                        Text {
+                            text: I18n.t("alarm.table.priority", I18n.locale_version);
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        min-width: col-message-min-width;
+                        horizontal-stretch: col-message-stretch;
+                        alignment: center;
+                        Text {
+                            text: I18n.t("alarm.table.message", I18n.locale_version);
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        width: col-status-width;
+                        alignment: center;
+                        Text {
+                            text: I18n.t("alarm.table.status", I18n.locale_version);
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                    
+                    HorizontalLayout {
+                        min-width: col-action-min-width;
+                        horizontal-stretch: col-action-stretch;
+                        alignment: center;
+                        Text {
+                            text: I18n.t("common.actions", I18n.locale_version);
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+            
+            // Data rows
+            VerticalLayout {
+                padding: Theme.spacing-sm;
+                spacing: 2px;
+                for alarm[idx] in alarms : Rectangle {
+                    height: 56px;
+                    background: touch.has-hover ? Theme.muted.with-alpha(0.3) : transparent;
+                    border-radius: Theme.radius;
+                    
+                    animate background { duration: 150ms; }
+                    
+                    HorizontalLayout {
+                        padding-left: Theme.spacing-lg;
+                        padding-right: Theme.spacing-lg;
+                        spacing: Theme.spacing-md;
+                        
+                        // Tag Name
+                        HorizontalLayout {
+                            min-width: col-tag-min-width;
+                            horizontal-stretch: col-tag-stretch;
+                            alignment: center;
+                            Text {
+                                text: alarm.tag_name;
+                                color: Theme.foreground;
+                                font-size: Theme.font-size-sm;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                            }
+                        }
+                        
+                        // Condition
+                        HorizontalLayout {
+                            width: col-condition-width;
+                            alignment: center;
+                            Text {
+                                text: alarm.condition;
+                                color: alarm.condition == "High" ? Theme.destructive : 
+                                       (alarm.condition == "Low" ? Theme.warning : Theme.info);
+                                font-size: Theme.font-size-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                        
+                        // Threshold
+                        HorizontalLayout {
+                            width: col-threshold-width;
+                            alignment: center;
+                            Text {
+                                text: alarm.threshold;
+                                color: Theme.muted-foreground;
+                                font-size: Theme.font-size-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                        
+                        // Priority
+                        HorizontalLayout {
+                            width: col-priority-width;
+                            alignment: center;
+                            Rectangle {
+                                width: 80px;
+                                height: 24px;
+                                background: alarm.priority == "Critical" ? #fee2e2 : 
+                                           (alarm.priority == "Warning" ? #fef3c7 : #e0f2fe);
+                                border-radius: Theme.radius-sm;
+                                border-width: 1px;
+                                border-color: alarm.priority == "Critical" ? #f87171 : 
+                                             (alarm.priority == "Warning" ? #fbbf24 : #38bdf8);
+                                y: parent.height / 2 - 12px;
+                                
+                                Text {
+                                    text: alarm.priority;
+                                    color: alarm.priority == "Critical" ? #b91c1c : 
+                                           (alarm.priority == "Warning" ? #713f12 : #0c4a6e);
+                                    font-size: 11px;
+                                    font-weight: 500;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        
+                        // Message
+                        HorizontalLayout {
+                            min-width: col-message-min-width;
+                            horizontal-stretch: col-message-stretch;
+                            alignment: center;
+                            Text {
+                                text: alarm.message;
+                                color: Theme.muted-foreground;
+                                font-size: Theme.font-size-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                        
+                        // Status toggle
+                        HorizontalLayout {
+                            width: col-status-width;
+                            alignment: center;
+                            HorizontalLayout {
+                                spacing: Theme.spacing-sm;
+                                alignment: center;
+                                
+                                status-toggle := Rectangle {
+                                    width: 40px;
+                                    height: 20px;
+                                    y: parent.height / 2 - 10px;
+
+                                    background: alarm.enabled ? Theme.success : Theme.muted-foreground;
+                                    border-radius: 10px;
+                                    
+                                    animate background { duration: 150ms; }
+                                    
+                                    Rectangle {
+                                        x: alarm.enabled ? 20px : 2px;
+                                        y: 2px;
+                                        width: 16px;
+                                        height: 16px;
+                                        background: Theme.card;
+                                        border-radius: 8px;
+                                        
+                                        animate x { duration: 150ms; }
+                                    }
+                                    
+                                    TouchArea {
+                                        clicked => {
+                                            root.toggle-enabled(idx);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        
+                        // Actions
+                        HorizontalLayout {
+                            min-width: col-action-min-width;
+                            horizontal-stretch: col-action-stretch;
+                            alignment: center;
+                            HorizontalLayout {
+                                spacing: Theme.spacing-md;
+                                alignment: center;
+                                
+                                Rectangle { } // Spacer
+                                
+                                edit-btn := Rectangle {
+                                    width: 50px;
+                                    height: 28px;
+                                    y: parent.height / 2 - 14px;
+                                    states [
+                                        hover when edit-touch.has-hover: {
+                                            edit-text.color: Theme.primary;
+                                        }
+                                    ]
+                                    
+                                    edit-text := Text {
+                                        text: I18n.t("common.edit", I18n.locale_version);
+                                        color: Theme.info;
+                                        font-size: Theme.font-size-sm;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                        
+                                        animate color { duration: 150ms; }
+                                    }
+                                    
+                                    edit-touch := TouchArea {
+                                        clicked => {
+                                            root.edit-clicked(idx);
+                                        }
+                                    }
+                                }
+                                
+                                delete-btn := Rectangle {
+                                    width: 50px;
+                                    height: 28px;
+                                    y: parent.height / 2 - 14px;
+                                    states [
+                                        hover when delete-touch.has-hover: {
+                                            delete-text.color: Theme.destructive.darker(0.2);
+                                        }
+                                    ]
+                                    
+                                    delete-text := Text {
+                                        text: I18n.t("common.delete", I18n.locale_version);
+                                        color: Theme.destructive;
+                                        font-size: Theme.font-size-sm;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                        
+                                        animate color { duration: 150ms; }
+                                    }
+                                    
+                                    delete-touch := TouchArea {
+                                        clicked => {
+                                            root.delete-clicked(idx);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    touch := TouchArea { }
+                }
+                
+                if (alarms.length == 0) : Rectangle {
+                    height: 200px;
+                    
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: Theme.spacing-md;
+                        
+                        Text {
+                            text: "🔔";
+                            font-size: 48px;
+                            horizontal-alignment: center;
+                        }
+                        
+                        Text {
+                            text: I18n.t("alarm.table.empty", I18n.locale_version);
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-md;
+                            horizontal-alignment: center;
+                        }
+                        
+                        Text {
+                            text: I18n.t("alarm.table.hint_add_first", I18n.locale_version);
+                            color: Theme.muted-foreground;
+                            font-size: Theme.font-size-sm;
+                            horizontal-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

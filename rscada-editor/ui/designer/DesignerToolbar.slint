@@ -1,12 +1,13 @@
 import { Button, HorizontalBox } from "std-widgets.slint";
+import { I18n } from "../globals.slint";
 
 export component DesignerToolbar inherits Rectangle {
     height: 48px;
-    background: #f0f0f0;
-    border-color: #ccc;
+    background: #252526;
+    border-color: #444;
     border-width: 1px;
 
-    callback save_scene();
+    callback save_view();
     callback close_designer();
     
     callback align_center_h();
@@ -23,20 +24,20 @@ export component DesignerToolbar inherits Rectangle {
         spacing: 5px;
         padding: 5px;
 
-        Button { text: "Save Scene"; clicked => { root.save_scene(); } width: 100px; primary: true; }
-        Button { text: "Layers"; clicked => { root.toggle_layers(); } width: 80px; }
-        Button { text: "Close"; clicked => { root.close_designer(); } width: 80px; }
+        Button { text: I18n.t("designer.toolbar.save_view", I18n.locale_version); clicked => { root.save_view(); } width: 100px; primary: true; }
+        Button { text: I18n.t("designer.toolbar.layers", I18n.locale_version); clicked => { root.toggle_layers(); } width: 80px; }
+        Button { text: I18n.t("designer.toolbar.close", I18n.locale_version); clicked => { root.close_designer(); } width: 80px; }
         
         Rectangle { width: 20px; } // Spacer
-        Rectangle { width: 1px; background: #ccc; }
+        Rectangle { width: 1px; background: #444; }
         Rectangle { width: 20px; } // Spacer
 
-        Text { text: "Align:"; vertical-alignment: center; }
-        Button { text: "Left"; width: 50px; clicked => { root.align_left(); } }
-        Button { text: "Right"; width: 50px; clicked => { root.align_right(); } }
-        Button { text: "Top"; width: 50px; clicked => { root.align_top(); } }
-        Button { text: "Bottom"; width: 60px; clicked => { root.align_bottom(); } }
-        Button { text: "Center H"; width: 70px; clicked => { root.align_center_h(); } }
-        Button { text: "Center V"; width: 70px; clicked => { root.align_center_v(); } }
+        Text { text: I18n.t("designer.toolbar.align", I18n.locale_version); vertical-alignment: center; color: white; }
+        Button { text: I18n.t("designer.toolbar.align.left", I18n.locale_version); width: 50px; clicked => { root.align_left(); } }
+        Button { text: I18n.t("designer.toolbar.align.right", I18n.locale_version); width: 50px; clicked => { root.align_right(); } }
+        Button { text: I18n.t("designer.toolbar.align.top", I18n.locale_version); width: 50px; clicked => { root.align_top(); } }
+        Button { text: I18n.t("designer.toolbar.align.bottom", I18n.locale_version); width: 60px; clicked => { root.align_bottom(); } }
+        Button { text: I18n.t("designer.toolbar.align.center_h", I18n.locale_version); width: 70px; clicked => { root.align_center_h(); } }
+        Button { text: I18n.t("designer.toolbar.align.center_v", I18n.locale_version); width: 70px; clicked => { root.align_center_v(); } }
     }
 }

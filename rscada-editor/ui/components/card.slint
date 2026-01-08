@@ -1,0 +1,35 @@
+import { Theme } from "../theme.slint";
+
+export component Card {
+    in property <string> title: "";
+    in property <bool> show-shadow: true;
+    
+    min-width: 200px;
+    min-height: 100px;
+    
+    Rectangle {
+        background: Theme.card;
+        border-radius: Theme.radius-lg;
+        border-width: 1px;
+        border-color: Theme.border;
+        drop-shadow-blur: show-shadow ? 3px : 0px;
+        drop-shadow-color: #00000010;
+        drop-shadow-offset-y: show-shadow ? 1px : 0px;
+        
+        VerticalLayout {
+            padding: Theme.spacing-lg;
+            spacing: Theme.spacing-md;
+            
+            if (title != "") : HorizontalLayout {
+                Text {
+                    text: title;
+                    color: Theme.card-foreground;
+                    font-size: Theme.font-size-lg;
+                    font-weight: 700;
+                }
+            }
+            
+            @children
+        }
+    }
+}

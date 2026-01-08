@@ -1,0 +1,165 @@
+import { Theme } from "../theme.slint";
+import { Button } from "./button.slint";
+import { Input } from "./input.slint";
+import { Card } from "./card.slint";
+
+export struct ViewEditData {
+    id: string,
+    name: string,
+    description: string,
+    view-type: string,
+}
+
+export component ViewEditDialog {
+    in-out property <bool> show: false;
+    in-out property <string> view-id: "";
+    in-out property <string> view-name: "";
+    in-out property <string> view-description: "";
+    in-out property <string> view-type: "HMI";
+    in property <bool> is-edit-mode: false;
+    
+    callback confirm(ViewEditData);
+    callback cancel;
+    
+    if (show) : Rectangle {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        background: #00000080;
+        
+        // Centered dialog
+        Rectangle {
+            x: (parent.width - 500px) / 2;
+            y: (parent.height - 400px) / 2;
+            width: 500px;
+            height: 400px;
+            background: Theme.card;
+            border-radius: Theme.radius-lg;
+            border-width: 1px;
+            border-color: Theme.border;
+            
+            VerticalLayout {
+                padding: Theme.spacing-xl;
+                spacing: Theme.spacing-lg;
+                
+                Text {
+                    text: is-edit-mode ? "编辑视图" : "新建视图";
+                    color: Theme.foreground;
+                    font-size: Theme.font-size-xl;
+                    font-weight: 700;
+                }
+                
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    
+                    Text {
+                        text: "视图名称 *";
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    
+                    Input {
+                        text <=> view-name;
+                        placeholder: "输入视图名称";
+                    }
+                }
+                
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    
+                    Text {
+                        text: "描述";
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    
+                    Input {
+                        text <=> view-description;
+                        placeholder: "输入视图描述";
+                        height: 80px;
+                    }
+                }
+                
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    
+                    Text {
+                        text: "视图类型";
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    
+                    HorizontalLayout {
+                        spacing: Theme.spacing-md;
+                        
+                        // 使用按钮模拟单选按钮
+                        Button {
+                            text: "HMI";
+                            height: 32px;
+                            primary: view-type == "HMI";
+                            clicked => {
+                                view-type = "HMI";
+                            }
+                        }
+                        
+                        Button {
+                            text: "Dashboard";
+                            height: 32px;
+                            primary: view-type == "Dashboard";
+                            clicked => {
+                                view-type = "Dashboard";
+                            }
+                        }
+                        
+                        Button {
+                            text: "Report";
+                            height: 32px;
+                            primary: view-type == "Report";
+                            clicked => {
+                                view-type = "Report";
+                            }
+                        }
+                        
+                        Button {
+                            text: "Trend";
+                            height: 32px;
+                            primary: view-type == "Trend";
+                            clicked => {
+                                view-type = "Trend";
+                            }
+                        }
+                    }
+                }
+                
+                Rectangle { }
+                
+                HorizontalLayout {
+                    spacing: Theme.spacing-md;
+                    
+                    Rectangle { }
+                    
+                    Button {
+                        text: "取消";
+                        height: 36px;
+                        clicked => {
+                            root.cancel();
+                        }
+                    }
+                    
+                    Button {
+                        text: is-edit-mode ? "更新" : "创建";
+                        height: 36px;
+                        primary: true;
+                        clicked => {
+                            root.confirm({ id: root.view-id, name: root.view-name, description: root.view-description, view-type: root.view-type });
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

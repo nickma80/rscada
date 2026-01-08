@@ -1,0 +1,65 @@
+import { Theme } from "../theme.slint";
+import { UserManagerPage } from "../pages/user_page.slint";
+import { UserData } from "../components/user_table.slint";
+import { TopBar } from "../components/topbar.slint";
+
+export component TestWindow inherits Window {
+    height: 800px;
+    title: "User Manager Page Test";
+    background: Theme.background;
+
+    in-out property <[UserData]> test-users: [
+        { id: "user-001", name: "Admin", email: "admin@example.com", role: "Administrator", status: "Active", last_login: "2023-12-01 09:00" },
+        { id: "user-002", name: "Operator1", email: "op1@example.com", role: "Operator", status: "Active", last_login: "2023-12-01 08:30" },
+        { id: "user-003", name: "Viewer", email: "view@example.com", role: "Viewer", status: "Inactive", last_login: "2023-11-20 14:00" },
+    ];
+
+    HorizontalLayout {
+        height: 100%;
+        padding: Theme.spacing-lg;
+        spacing: Theme.spacing-lg;
+        
+        // Mock Sidebar
+        Rectangle {
+            width: 240px;
+            height: 100%;
+            border-color: Theme.border;
+            border-width: 1px;
+            horizontal-stretch: 0;
+            
+            Text {
+                text: "Sidebar Area";
+                color: Theme.muted-foreground;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            height: 100%;
+            TopBar {
+                height: 64px;
+                project-id: "demo-project";
+                run-clicked => { }
+                pause-clicked => { }
+            }
+            
+            UserManagerPage {
+                users: root.test-users;
+                
+                edit-user(index) => {
+                    debug("Edit user clicked, index:", index);
+                }
+                
+                delete-user(index) => {
+                    debug("Delete user clicked, index:", index);
+                }
+                
+                toggle-user-status(index) => {
+                    debug("Toggle user status, index:", index);
+                }
+            }
+        }
+    }
+}

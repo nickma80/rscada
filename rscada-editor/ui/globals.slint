@@ -1,0 +1,5 @@
+export global I18n {
+    pure callback t(string, int) -> string;
+    callback set_locale(string);
+    in-out property <int> locale_version: 0;
+}

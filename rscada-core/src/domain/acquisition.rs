@@ -33,6 +33,19 @@ pub enum Value {
     Null,
 }
 
+impl Value {
+    pub fn as_f64(&self) -> Option<f64> {
+        match self {
+            Value::Bool(b) => Some(if *b { 1.0 } else { 0.0 }),
+            Value::Int64(i) => Some(*i as f64),
+            Value::UInt64(u) => Some(*u as f64),
+            Value::Float64(f) => Some(*f),
+            Value::String(s) => s.parse().ok(),
+            Value::Null => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 pub enum Quality {
     Good = 192,

@@ -13,3 +13,5 @@ pub enum CoreError {
     #[error("serde json error: {0}")]
     SerdeJson(#[from] serde_json::Error),
 }
+
+pub type Result<T> = std::result::Result<T, CoreError>;

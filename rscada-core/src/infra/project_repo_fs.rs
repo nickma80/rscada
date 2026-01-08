@@ -28,7 +28,7 @@ mod tests {
     use crate::domain::{
         project::{Project, AuthPolicy},
         device::{Device, ProtocolConfig, Tag, DataType, AccessMode, Scaling},
-        scene::Scene,
+        view::View,
         user::{User, Role},
         alarm::{AlarmRule, AlarmLevel, AlarmCondition},
     };
@@ -62,7 +62,7 @@ mod tests {
             enabled: true,
         };
 
-        let scene = Scene {
+        let view = View {
             id: Uuid::new_v4(),
             name: "Main".to_string(),
             width: 800,
@@ -96,7 +96,7 @@ mod tests {
             description: Some("Integration test project".to_string()),
             version: "1.0.0".to_string(),
             devices: vec![device],
-            scenes: vec![scene],
+            views: vec![view],
             users: vec![user],
             alarm_rules: vec![alarm_rule],
             auth_policy: AuthPolicy {
@@ -104,6 +104,7 @@ mod tests {
                 auto_login_user: None,
                 session_timeout: 60,
             },
+            storage_config: None,
             created_at: chrono::Utc::now(),
             updated_at: chrono::Utc::now(),
         };

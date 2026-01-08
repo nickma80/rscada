@@ -2,7 +2,8 @@ use super::alarm::{AlarmRule, AlarmLevel, AlarmCondition};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use super::device::{Device, Tag, DataType, AccessMode, Scaling, ProtocolConfig};
-use super::scene::Scene;
+use super::view::View;
+use super::storage::StorageConfig;
 use super::user::{User, Role};
 
 /// 工程聚合根
@@ -13,10 +14,12 @@ pub struct Project {
     pub description: Option<String>,
     pub version: String, 
     pub devices: Vec<Device>,
-    pub scenes: Vec<Scene>,
+    pub views: Vec<View>,
     pub users: Vec<User>,
     pub alarm_rules: Vec<AlarmRule>,
     pub auth_policy: AuthPolicy,
+    #[serde(default)]
+    pub storage_config: Option<StorageConfig>,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
 }
@@ -29,10 +32,11 @@ impl Project {
             description: None,
             version: "1.0.0".to_string(),
             devices: Vec::new(),
-            scenes: Vec::new(),
+            views: Vec::new(),
             users: Vec::new(),
             alarm_rules: Vec::new(),
             auth_policy: AuthPolicy::default(),
+            storage_config: None,
             created_at: chrono::Utc::now(),
             updated_at: chrono::Utc::now(),
         }
@@ -124,16 +128,16 @@ impl Project {
         None
     }
 
-    pub fn add_scene(&mut self, name: String) -> &Scene {
-        let scene = Scene {
+    pub fn add_view(&mut self, name: String) -> &View {
+        let view = View {
             id: Uuid::new_v4(),
             name,
             width: 800,
             height: 600,
             content: "[]".to_string(),
         };
-        self.scenes.push(scene);
-        self.scenes.last().unwrap()
+        self.views.push(view);
+        self.views.last().unwrap()
     }
 
     pub fn add_alarm_rule(&mut self, tag_id: Uuid, name: String, level: AlarmLevel, condition: AlarmCondition) -> &AlarmRule {

@@ -54,3 +54,59 @@ pub enum AlarmCondition {
     /// 状态改变 (任何变化)
     Change,
 }
+
+impl AlarmCondition {
+    pub fn check(&self, value: f64) -> bool {
+        match self {
+            AlarmCondition::HighHigh(limit) => value >= *limit,
+            AlarmCondition::High(limit) => value >= *limit,
+            AlarmCondition::Low(limit) => value <= *limit,
+            AlarmCondition::LowLow(limit) => value <= *limit,
+            AlarmCondition::Equal(target) => (value - target).abs() < f64::EPSILON,
+            AlarmCondition::NotEqual(target) => (value - target).abs() > f64::EPSILON,
+            AlarmCondition::True => value != 0.0,
+            AlarmCondition::False => value == 0.0,
+            AlarmCondition::Change => true, // Caller must handle "Change" logic by comparing with prev
+        }
+    }
+}
+
+/// 报警记录
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct AlarmRecord {
+    pub id: Uuid,
+    /// 规则ID
+    pub rule_id: Uuid,
+    /// 标签ID
+    pub tag_id: Uuid,
+    /// 报警等级
+    pub level: AlarmLevel,
+    /// 报警消息
+    pub message: String,
+    /// 触发值
+    pub value: f64,
+    /// 开始时间
+    pub start_time: chrono::DateTime<chrono::Utc>,
+    /// 结束时间 (恢复正常的时间)
+    pub end_time: Option<chrono::DateTime<chrono::Utc>>,
+    /// 确认时间
+    pub ack_time: Option<chrono::DateTime<chrono::Utc>>,
+    /// 确认人
+    pub ack_user: Option<String>,
+    /// 当前状态
+    pub status: AlarmStatus,
+}
+
+/// 报警状态
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum AlarmStatus {
+    /// 激活 (未确认)
+    Active,
+    /// 已确认 (但在报警中)
+    Acked,
+    /// 已清除 (未确认)
+    Cleared,
+    /// 历史 (已清除且已确认)
+    History,
+}

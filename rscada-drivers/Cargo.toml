@@ -11,3 +11,4 @@ tracing = { workspace = true }
 anyhow = { workspace = true }
 tokio-modbus = { workspace = true } # Example driver
 futures = { workspace = true }
+rand = "0.9.2"

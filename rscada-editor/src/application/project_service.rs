@@ -241,6 +241,13 @@ impl ProjectService {
         Ok(())
     }
 
+    pub fn export_project(&self, path: &str) -> Result<()> {
+        if let Some(project) = &self.current_project {
+            self.project_repo.lock().unwrap().save(project, path)?;
+        }
+        Ok(())
+    }
+
     pub fn update_project_info(&mut self, name: String, description: String, require_login: bool, auto_login_user: Option<String>, session_timeout: u32) {
         if let Some(project) = &mut self.current_project {
             project.name = Some(name);

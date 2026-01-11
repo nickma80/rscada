@@ -94,6 +94,8 @@ export component MainWindow inherits Window {
             if (root.current-page != "home") : TopBar {
                 height: 64px;
                 project-name: root.project.name;
+                save-clicked => { root.save-project(); }
+                publish-clicked => { root.publish-project(); }
                 run-clicked => { }
                 pause-clicked => { }
                 settings-clicked => { root.show-settings-dialog = true; }

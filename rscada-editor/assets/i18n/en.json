@@ -24,6 +24,8 @@
   "topbar.project_id": "Project Name:",
   "topbar.run": "▶ Run",
   "topbar.pause": "⏸ Pause",
+  "topbar.save": "Save",
+  "topbar.publish": "Publish",
 
   "common.actions": "Actions",
   "common.refresh": "Refresh",

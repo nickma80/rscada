@@ -8,6 +8,8 @@ export component TopBar {
     callback run-clicked;
     callback pause-clicked;
     callback settings-clicked;
+    callback save-clicked;
+    callback publish-clicked;
     
     height: 64px;
     Rectangle {
@@ -57,6 +59,27 @@ export component TopBar {
         HorizontalLayout {
             spacing: Theme.spacing_lg;
 
+            Button {
+                y: (root.height - 40px) / 2;
+                height: 40px;
+                width: 100px;
+                text: I18n.t("topbar.save", I18n.locale_version);
+                primary: true;
+                clicked => { save-clicked(); }
+            }
+            Button {
+                y: (root.height - 40px) / 2;
+                height: 40px;
+                width: 100px;
+                text: I18n.t("topbar.publish", I18n.locale_version);
+                primary: true;
+                clicked => { publish-clicked(); }
+            }
+            Rectangle {
+                width: 1px;
+                height: 40px;
+                y: (root.height - 40px) / 2 ;
+            }
             Button {
                 y: (root.height - 40px) / 2;
                 height: 40px;

@@ -248,6 +248,7 @@ pub fn init(state: Rc<AppState>, ui: Weak<MainWindow>) {
             } else {
                 // Save As
                 if let Some(file) = rfd::FileDialog::new()
+                    .set_title("Save Project")
                     .add_filter("Project", &["json"])
                     .save_file() 
                 {
@@ -263,14 +264,23 @@ pub fn init(state: Rc<AppState>, ui: Weak<MainWindow>) {
         // Publish Project
         let state_for_publish = state.clone();
         ui.on_publish_project(move || {
-             // For now, behave like Save As
             let mut service = state_for_publish.project_service.lock().unwrap();
+            
+            // 1. Auto-save if possible
+            if let Some(path) = service.current_path.clone() {
+                 if let Err(e) = service.save_project(&path) {
+                     eprintln!("Auto-save failed: {}", e);
+                 }
+            }
+
+            // 2. Publish (Export)
             if let Some(file) = rfd::FileDialog::new()
+                .set_title("Publish Project")
                 .add_filter("Project", &["json"])
                 .save_file() 
             {
                 if let Some(path_str) = file.to_str() {
-                    if let Err(e) = service.save_project(path_str) {
+                    if let Err(e) = service.export_project(path_str) {
                         eprintln!("Failed to publish project: {}", e);
                     }
                 }

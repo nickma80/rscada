@@ -24,6 +24,8 @@
   "topbar.project_id": "项目名称:",
   "topbar.run": "▶ 运行仿真",
   "topbar.pause": "⏸ 暂停仿真",
+  "topbar.save": "保存",
+  "topbar.publish": "发布",
 
   "common.actions": "操作",
   "common.refresh": "↻ 刷新",

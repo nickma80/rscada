@@ -12,6 +12,9 @@ pub enum CoreError {
     Io(#[from] std::io::Error),
     #[error("serde json error: {0}")]
     SerdeJson(#[from] serde_json::Error),
+
+    #[error("language bundle not found for locale: {0}")]
+    BundleNotFound(String),
 }
 
 pub type Result<T> = std::result::Result<T, CoreError>;

@@ -2,16 +2,7 @@ import { Theme } from "../theme.slint";
 import { I18n } from "../globals.slint";
 import { Icon } from "./icon.slint";
 import { Button } from "./button.slint";
-
-export struct ViewData {
-    id: string,
-    name: string,
-    description: string,
-    view-type: string,
-    created-at: string,
-    updated-at: string,
-    is-active: bool,
-}
+import { ViewData } from "./data_type.slint";
 
 export component ViewTable {
     in property <[ViewData]> views;

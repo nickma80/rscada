@@ -1,20 +1,22 @@
 import { Theme } from "theme.slint";
-import { I18n } from "globals.slint";
-export { I18n }
+import { I18n, Utils } from "globals.slint";
+export { I18n, Utils }
 
+import { ProjectData, DeviceData, AlarmData, ViewData, TagData, UserData, RecipeData} from "components/data_type.slint";
 import { Button } from "components/button.slint";
 import { Input } from "components/input.slint";
 import { Card } from "components/card.slint";
 import { Icon } from "components/icon.slint";
 import { NavItem } from "components/nav_item.slint";
-import { DeviceTable, DeviceData } from "components/device_table.slint";
+import { DeviceTable} from "components/device_table.slint";
 import { ViewEditDialog } from "components/view_edit_dialog.slint";
 import { SettingsDialog } from "components/settings_dialog.slint";
 import { Dialog } from "components/dialog.slint";
-import { TagTable, TagData } from "components/tag_table.slint";
-import { AlarmTable, AlarmData } from "components/alarm_table.slint";
-import { UserTable, UserData } from "components/user_table.slint";
-import { RecipeTable, RecipeData } from "components/recipe_table.slint";
+import { NewProjectDialog } from "components/new_project_dialog.slint";
+import { TagTable,  } from "components/tag_table.slint";
+import { AlarmTable } from "components/alarm_table.slint";
+import { UserTable, } from "components/user_table.slint";
+import { RecipeTable } from "components/recipe_table.slint";
 import { SideBar } from "components/sidebar.slint";
 import { TopBar } from "components/topbar.slint";
 import { DeviceManagerPage } from "pages/device_page.slint";
@@ -22,7 +24,7 @@ import { TagManagerPage } from "pages/tag_page.slint";
 import { AlarmManagerPage } from "pages/alarm_page.slint";
 import { UserManagerPage } from "pages/user_page.slint";
 import { RecipeManagerPage } from "pages/recipe_page.slint";
-import { ViewManagerPage, ViewData } from "pages/view_page.slint";
+import { ViewManagerPage } from "pages/view_page.slint";
 import { DashboardPage } from "pages/dashboard_page.slint";
 import { ViewDesignerPage } from "pages/designer_page.slint";
 import { HomePage } from "pages/home_page.slint";
@@ -33,44 +35,22 @@ export component MainWindow inherits Window {
     preferred-height: 900px;
     background: Theme.background;
     default-font-family: Theme.font-family;
-    
+
+    //project & project's data
+    in-out property <ProjectData> project;
+    in-out property <[DeviceData]> devices;
+    in-out property <[TagData]> tags;
+    in-out property <[AlarmData]> alarms;
+    in-out property <[UserData]> users;
+    in-out property <[RecipeData]> recipes;
+    in-out property <[ViewData]> views;
+
     // Navigation state
     in-out property <string> current-page: "home";
     in-out property <bool> sidebar-collapsed: false;
     property <int> current-design-view-index: -1;
-    in-out property <[DeviceData]> devices: [
-        { id: "dev-001", name: "PLC_Main_Siemens", protocol: "S7", ip_address: "192.168.1.10", port: "102", status: "online" },
-        { id: "dev-002", name: "Remote_IO_Unit_A", protocol: "Modbus TCP", ip_address: "192.168.1.25", port: "502", status: "online" },
-        { id: "dev-003", name: "Energy_Meter_Gateway", protocol: "Modbus TCP", ip_address: "192.168.1.100", port: "502", status: "offline" },
-        { id: "dev-004", name: "OPC_UA_Server", protocol: "OPC UA", ip_address: "10.0.0.5", port: "4840", status: "online" },
-    ];
-    in-out property <[TagData]> tags: [
-        { id: "tag-001", name: "Main_Motor_Speed", device_name: "PLC_Main_Siemens", address: "DB100.DBX0.0", data_type: "Float", access: "Read/Write", value: "1450.0" },
-        { id: "tag-002", name: "Tank_Level", device_name: "Remote_IO_Unit_A", address: "DB200.DBW2", data_type: "Integer", access: "Read", value: "78" },
-        { id: "tag-003", name: "Valve_Open", device_name: "Energy_Meter_Gateway", address: "DB300.DBX4.0", data_type: "Boolean", access: "Read/Write", value: "true" },
-        { id: "tag-004", name: "Temperature", device_name: "OPC_UA_Server", address: "ns=2;s=Temperature", data_type: "Float", access: "Read", value: "23.5" },
-    ];
-    in-out property <[AlarmData]> alarms: [
-        { id: "alarm-001", tag_name: "Tank_Level", condition: "High", threshold: "90", priority: "Warning", message: "储罐液位过高", enabled: true },
-        { id: "alarm-002", tag_name: "Temperature", condition: "Low", threshold: "18", priority: "Critical", message: "温度过低报警", enabled: true },
-        { id: "alarm-003", tag_name: "Main_Motor_Speed", condition: "Equal", threshold: "0", priority: "Info", message: "电机停止", enabled: false },
-    ];
-    in-out property <[UserData]> users: [
-        { id: "user-001", name: "管理员", email: "admin@company.com", role: "Admin", status: "Active", last_login: "2024-01-05 10:30" },
-        { id: "user-002", name: "操作员", email: "operator@company.com", role: "Operator", status: "Active", last_login: "2024-01-05 09:15" },
-        { id: "user-003", name: "工程师", email: "engineer@company.com", role: "User", status: "Inactive", last_login: "2024-01-04 16:45" },
-    ];
-    in-out property <[RecipeData]> recipes: [
-        { id: "recipe-001", name: "产品A配方", description: "生产产品A的标准配方", param_count: 12, created_at: "2024-01-01 14:20" },
-        { id: "recipe-002", name: "产品B配方", description: "生产产品B的优化配方", param_count: 8, created_at: "2024-01-02 09:30" },
-        { id: "recipe-003", name: "调试配方", description: "用于设备调试的配方", param_count: 5, created_at: "2024-01-03 11:15" },
-    ];
-    in-out property <[ViewData]> views: [
-        { id: "view-001", name: "主控面板", description: "主控室HMI视图", view-type: "HMI", created-at: "2024-01-01 10:00", updated-at: "2024-01-04 15:30", is-active: true },
-        { id: "view-002", name: "设备监控", description: "实时设备状态监控", view-type: "Dashboard", created-at: "2024-01-02 09:15", updated-at: "2024-01-03 11:20", is-active: true },
-        { id: "view-003", name: "报警概览", description: "报警状态总览", view-type: "Report", created-at: "2024-01-03 14:20", updated-at: "2024-01-03 14:20", is-active: false },
-        { id: "view-004", name: "趋势分析", description: "历史数据趋势图表", view-type: "Trend", created-at: "2024-01-04 08:30", updated-at: "2024-01-04 10:45", is-active: true },
-    ];
+    
+    //filter 
     in-out property <string> search-text: "";
     in-out property <bool> show-delete-dialog: false;
     in-out property <int> delete-device-index: -1;
@@ -78,16 +58,20 @@ export component MainWindow inherits Window {
     in-out property <bool> show-settings-dialog: false;
     in-out property <string> settings-language: "简体中文";
     in-out property <string> settings-project-path: "C:/Projects/ScadaProject";
-    
-    callback update-language(string);
 
-    //Layout
-    //Horizontal Layout
-    //Sidebar：240px
-    //Main content area
-    //Vertical Layout
-    //Top bar
-    // page content area
+    // New Project Dialog
+    in-out property <bool> show-new-project-dialog: false;
+    in-out property <string> new-project-name: "";
+    in-out property <string> new-project-desc: "";
+    in-out property <string> new-project-path: "";
+
+    callback create-project(string, string, string, bool);
+    callback browse-project-path();
+    callback open-project();
+    callback save-project();
+    callback publish-project();
+    callback open-view-designer(int);
+
     HorizontalLayout {
         height: 100%;
         //sidebar
@@ -109,7 +93,7 @@ export component MainWindow inherits Window {
             //top bar
             if (root.current-page != "home") : TopBar {
                 height: 64px;
-                project-id: "demo-project";
+                project-name: root.project.name;
                 run-clicked => { }
                 pause-clicked => { }
                 settings-clicked => { root.show-settings-dialog = true; }
@@ -124,10 +108,13 @@ export component MainWindow inherits Window {
                             
                         if (current-page == "home") : HomePage {
                             new-project => {
-                                root.current-page = "devices";
+                                root.new-project-name = "";
+                                root.new-project-desc = "";
+                                root.new-project-path = "";
+                                root.show-new-project-dialog = true;
                             }
                             open-project => {
-                                root.current-page = "devices";
+                                root.open-project();
                             }
                             project-selected(path) => {
                                 root.current-page = "devices";
@@ -246,6 +233,7 @@ export component MainWindow inherits Window {
                                 debug("Design view at index: ", index);
                                 root.current-design-view-index = index;
                                 root.current-page = "view-designer";
+                                root.open-view-designer(index);
                             }
                         }
 
@@ -273,194 +261,22 @@ export component MainWindow inherits Window {
         }//end main content area
             
     } 
+
+    NewProjectDialog {
+        show: root.show-new-project-dialog;
+        project-name <=> root.new-project-name;
+        project-desc <=> root.new-project-desc;
+        project-path <=> root.new-project-path;
+        
+        create(name, desc, path, with-sample) => {
+            root.create-project(name, desc, path, with-sample);
+            root.show-new-project-dialog = false;
+        }
+        cancel => {
+            root.show-new-project-dialog = false;
+        }
+        browse-path => {
+            root.browse-project-path();
+        }
+    }
 }//end window
-//         HorizontalLayout {
-//             // Sidebar：240px
-//             if (root.current-page != "home") : SideBar {
-//                 current-page: root.current-page;
-//                 collapsed: root.sidebar-collapsed;
-                
-//                 page-changed(page) => {
-//                     root.current-page = page;
-//                 }
-                
-//                 collapse-toggled => {
-//                     root.sidebar-collapsed = !root.sidebar-collapsed;
-//                 }
-//             }
-            
-//         // Main content area
-//         VerticalLayout {
-//             height: 100%;
-//             horizontal-stretch: 1;
-//                 // Top bar
-//                 if (root.current-page != "home") : TopBar {
-//                     width: 100%;
-//                     project-id: "demo-project";
-//                     run-clicked => { }
-//                     pause-clicked => { }
-//                     settings-clicked => { root.show-settings-dialog = true; }
-//                 }
-                
-//                 // Content area
-//                 content := Rectangle {
-//                     height: 100%;
-//                     width: 100%;
-//                     background: Theme.muted.with-alpha(0.3);
-                    
-//                     VerticalLayout {
-//                         padding: Theme.spacing-xl;
-//                         spacing: Theme.spacing-xl;
-                            
-//                         if (current-page == "devices") : DeviceManagerPage {
-//                             devices: root.devices;
-//                             search-text <=> root.search-text;
-                            
-//                             edit-device(index) => {
-//                                 debug("Edit device at index: ", index);
-//                             }
-                            
-//                             delete-device(index) => {
-//                                 delete-device-index = index;
-//                                 show-delete-dialog = true;
-//                             }
-//                         }
-                        
-//                         if (current-page == "tags") : TagManagerPage {
-//                             tags: root.tags;
-//                             search-text <=> root.search-text;
-                            
-//                             edit-tag(index) => {
-//                                 debug("Edit tag at index: ", index);
-//                             }
-                            
-//                             delete-tag(index) => {
-//                                 debug("Delete tag at index: ", index);
-//                             }
-//                         }
-                        
-//                         if (current-page == "alarms") : AlarmManagerPage {
-//                             alarms: root.alarms;
-//                             search-text <=> root.search-text;
-                                                    
-//                             edit-alarm(index) => {
-//                                 debug("Edit alarm at index: ", index);
-//                             }
-                                                    
-//                             delete-alarm(index) => {
-//                                 debug("Delete alarm at index: ", index);
-//                             }
-                                                    
-//                             toggle-alarm-enabled(index) => {
-//                                 debug("Toggle alarm at index: ", index);
-//                             }
-//                         }
-                                                
-//                         if (current-page == "users") : UserManagerPage {
-//                             users: root.users;
-//                             search-text <=> root.search-text;
-                                                    
-//                             edit-user(index) => {
-//                                 debug("Edit user at index: ", index);
-//                             }
-                                                    
-//                             delete-user(index) => {
-//                                 debug("Delete user at index: ", index);
-//                             }
-                                                    
-//                             toggle-user-status(index) => {
-//                                 debug("Toggle user status at index: ", index);
-//                             }
-//                         }
-                                                
-//                         if (current-page == "recipes") : RecipeManagerPage {
-//                             recipes: root.recipes;
-//                             search-text <=> root.search-text;
-                                                    
-//                             edit-recipe(index) => {
-//                                 debug("Edit recipe at index: ", index);
-//                             }
-                                                    
-//                             delete-recipe(index) => {
-//                                 debug("Delete recipe at index: ", index);
-//                             }
-//                         }
-                        
-//                         if (current-page == "views") : ViewManagerPage {
-//                             views: root.views;
-//                             search-text <=> root.search-text;
-                            
-//                             edit-view(index) => {
-//                                 debug("Edit view at index: ", index);
-//                                 // 在实际应用中，这里会打开编辑对话框并传递数据
-//                             }
-                            
-//                             delete-view(index) => {
-//                                 debug("Delete view at index: ", index);
-//                                 // 在实际应用中，这里会从数组中移除视图
-//                             }
-                            
-//                             toggle-view(index) => {
-//                                 debug("Toggle view at index: ", index);
-//                                 // 在实际应用中，这里会切换视图的激活状态
-//                             }
-                            
-//                             preview-view(index) => {
-//                                 debug("Preview view at index: ", index);
-//                                 // 在实际应用中，这里会打开视图预览
-//                             }
-                            
-//                             create-view(data) => {
-//                                 debug("Create view: ", data.name);
-//                                 // 在实际应用中，这里会添加新视图到数组
-//                             }
-                            
-//                             update-view(data) => {
-//                                 debug("Update view: ", data.name);
-//                                 // 在实际应用中，这里会更新数组中的视图
-//                             }
-                            
-//                             design-clicked(index) => {
-//                                 debug("Design view at index: ", index);
-//                                 root.current-design-view-index = index;
-//                                 root.current-page = "view-designer";
-//                             }
-//                         }
-
-//                         if (current-page == "dashboard") : DashboardPage {
-//                         }
-
-//                         if (current-page == "view-designer") : ViewDesignerPage {
-//                         }
-                        
-//                         if (current-page == "home") : HomePage {
-//                             new-project => {
-//                                 root.current-page = "devices";
-//                             }
-//                             open-project => {
-//                                 root.current-page = "devices";
-//                             }
-//                             project-selected(path) => {
-//                                 root.current-page = "devices";
-//                             }
-//                         }
-//                     }
-//                 }
-//             }
-//         }
-
-//         // SettingsDialog {
-//         //     show: root.show-settings-dialog;
-//         //     language <=> root.settings-language;
-//         //     project-path <=> root.settings-project-path;
-            
-//         //     close-clicked => {
-//         //         root.show-settings-dialog = false;
-//         //     }
-            
-//         //     save-clicked => {
-//         //         root.show-settings-dialog = false;
-//         //     }
-//         // }
-//     } //rectangle
-// }//main widwindow

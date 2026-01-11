@@ -1,15 +1,6 @@
 import { Theme } from "../theme.slint";
 import { I18n } from "../globals.slint";
-
-export struct AlarmData {
-    id: string,
-    tag_name: string,
-    condition: string, // "Low" | "High" | "Equal" | "Change"
-    threshold: string,
-    priority: string,  // "Info" | "Warning" | "Critical"
-    message: string,
-    enabled: bool,
-}
+import { AlarmData } from "./data_type.slint";
 
 export component AlarmTable {
     in property <[AlarmData]> alarms: [];

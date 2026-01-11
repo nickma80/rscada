@@ -1,12 +1,6 @@
 import { Theme } from "../theme.slint";
-
-export struct RecipeData {
-    id: string,
-    name: string,
-    description: string,
-    param_count: int,
-    created_at: string,
-}
+import { RecipeData } from "./data_type.slint";
+import { I18n } from "../globals.slint";
 
 export component RecipeTable {
     in property <[RecipeData]> recipes: [];
@@ -50,7 +44,7 @@ export component RecipeTable {
                         width: col-name-width;
                         alignment: center;
                         Text {
-                            text: "配方名称";
+                            text: I18n.t("recipe.table.name", I18n.locale_version);
                             color: Theme.muted-foreground;
                             font-size: Theme.font-size-sm;
                             font-weight: 600;
@@ -63,7 +57,7 @@ export component RecipeTable {
                         horizontal-stretch: col-desc-stretch;
                         alignment: center;
                         Text {
-                            text: "描述";
+                            text: I18n.t("common.description", I18n.locale_version);
                             color: Theme.muted-foreground;
                             font-size: Theme.font-size-sm;
                             font-weight: 600;
@@ -75,7 +69,7 @@ export component RecipeTable {
                         width: col-param-width;
                         alignment: center;
                         Text {
-                            text: "参数数量";
+                            text: I18n.t("recipe.table.parameters_count", I18n.locale_version);
                             color: Theme.muted-foreground;
                             font-size: Theme.font-size-sm;
                             font-weight: 600;
@@ -87,7 +81,7 @@ export component RecipeTable {
                         width: col-created-width;
                         alignment: center;
                         Text {
-                            text: "创建时间";
+                            text: I18n.t("common.created_at", I18n.locale_version);
                             color: Theme.muted-foreground;
                             font-size: Theme.font-size-sm;
                             font-weight: 600;
@@ -100,7 +94,7 @@ export component RecipeTable {
                         horizontal-stretch: col-action-stretch;
                         alignment: center;
                         Text {
-                            text: "操作";
+                            text: I18n.t("common.actions", I18n.locale_version);
                             color: Theme.muted-foreground;
                             font-size: Theme.font-size-sm;
                             font-weight: 600;
@@ -177,7 +171,7 @@ export component RecipeTable {
                                 }
                                 
                                 Text {
-                                    text: "参数";
+                                    text: I18n.t("recipe.table.parameters", I18n.locale_version);
                                     color: Theme.muted-foreground;
                                     font-size: Theme.font-size-sm;
                                     vertical-alignment: center;
@@ -219,7 +213,7 @@ export component RecipeTable {
                                     ]
                                     
                                     edit-text := Text {
-                                        text: "编辑";
+                                        text: I18n.t("common.edit", I18n.locale_version);
                                         color: Theme.info;
                                         font-size: Theme.font-size-sm;
                                         horizontal-alignment: center;
@@ -246,7 +240,7 @@ export component RecipeTable {
                                     ]
                                     
                                     delete-text := Text {
-                                        text: "删除";
+                                        text: I18n.t("common.delete", I18n.locale_version);
                                         color: Theme.destructive;
                                         font-size: Theme.font-size-sm;
                                         horizontal-alignment: center;
@@ -283,14 +277,14 @@ export component RecipeTable {
                     }
                     
                     Text {
-                        text: "暂无配方数据";
+                        text: I18n.t("recipe.table.no_data", I18n.locale_version);
                         color: Theme.muted-foreground;
                         font-size: Theme.font-size-md;
                         horizontal-alignment: center;
                     }
                     
                     Text {
-                        text: "点击右上角「新增配方」按钮添加第一个配方";
+                        text: I18n.t("recipe.table.hint_add_first", I18n.locale_version);
                         color: Theme.muted-foreground;
                         font-size: Theme.font-size-sm;
                         horizontal-alignment: center;

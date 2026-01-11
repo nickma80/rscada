@@ -27,7 +27,7 @@ mod tests {
     use uuid::Uuid;
     use crate::domain::{
         project::{Project, AuthPolicy},
-        device::{Device, ProtocolConfig, Tag, DataType, AccessMode, Scaling},
+        device::{Device, DeviceStatus, ProtocolConfig, Tag, DataType, AccessMode, Scaling},
         view::View,
         user::{User, Role},
         alarm::{AlarmRule, AlarmLevel, AlarmCondition},
@@ -45,6 +45,7 @@ mod tests {
             name: "Device A".to_string(),
             description: Some("Test device".to_string()),
             protocol: ProtocolConfig::Simulation,
+            status: DeviceStatus::Online,
             tags: vec![Tag {
                 id: tag_id,
                 name: "Tag1".to_string(),
@@ -92,7 +93,7 @@ mod tests {
 
         let project = Project {
             id: Uuid::new_v4(),
-            name: "Test Project".to_string(),
+            name: Some("Test Project".to_string()),
             description: Some("Integration test project".to_string()),
             version: "1.0.0".to_string(),
             devices: vec![device],

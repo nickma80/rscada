@@ -2,11 +2,10 @@ import { Theme } from "../theme.slint";
 import { I18n } from "../globals.slint";
 import { Button } from "../components/button.slint";
 import { Input } from "../components/input.slint";
-import { ViewTable, ViewData } from "../components/view_table.slint";
-import { ViewEditDialog, ViewEditData } from "../components/view_edit_dialog.slint";
+import { ViewTable } from "../components/view_table.slint";   
+import { ViewData, ViewEditData } from "../components/data_type.slint";
+import { ViewEditDialog } from "../components/view_edit_dialog.slint";
 import { ScrollView } from "std-widgets.slint";
-
-export { ViewData }
 
 export component ViewManagerPage {
     in property <[ViewData]> views;

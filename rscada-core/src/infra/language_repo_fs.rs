@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
-use crate::domain::i18n::{LanguageRepo, Locale};
+use crate::domain::i18n::Locale;
+use crate::repo::i18n_repo::LanguageRepo;
 use crate::error::Result;
 
 pub struct LanguageRepoFs {

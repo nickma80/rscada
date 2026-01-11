@@ -1,15 +1,6 @@
 import { Theme } from "../theme.slint";
 import { I18n } from "../globals.slint";
-
-export struct TagData {
-    id: string,
-    name: string,
-    device_name: string,
-    address: string,
-    data_type: string, // "Boolean" | "Integer" | "Float" | "String"
-    access: string,    // "Read" | "Read/Write"
-    value: string,
-}
+import { TagData } from "./data_type.slint";
 
 export component TagTable {
     in property <[TagData]> tags: [];

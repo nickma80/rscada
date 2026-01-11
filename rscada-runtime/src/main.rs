@@ -12,7 +12,7 @@ use slint::{ModelRc, VecModel, SharedString, ComponentHandle, StandardListViewIt
 use rscada_core::domain::acquisition::Value;
 use rscada_core::repo::project_repo::ProjectRepo;
 use rscada_core::infra::project_repo_fs::ProjectRepoFS;
-use rscada_core::domain::i18n::I18nService;
+use rscada_core::repo::i18n_service::I18nService;
 use rscada_core::infra::language_repo_fs::LanguageRepoFs;
 use rscada_core::infra::svg_renderer::SvgRenderer;
 use rscada_core::domain::svg::SvgEventType;

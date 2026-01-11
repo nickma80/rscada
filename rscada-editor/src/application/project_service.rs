@@ -1,7 +1,7 @@
 use rscada_core::domain::project::Project;
 use rscada_core::domain::alarm::{AlarmRule, AlarmLevel, AlarmCondition};
 use rscada_core::domain::user::{User, Role};
-use rscada_core::domain::device::{Device, Tag, DataType, AccessMode, Scaling};
+use rscada_core::domain::device::{Device, Tag, DataType, AccessMode, Scaling, ProtocolConfig};
 use rscada_core::domain::view::View;
 use anyhow::Result;
 use rscada_core::repo::project_repo::ProjectRepo;
@@ -22,10 +22,208 @@ impl ProjectService {
         }
     }
 
-    pub fn new_project(&mut self) {
-        let project = Project::new("New Project".to_string());
-        self.current_project = Some(project.clone());
-        self.current_path = None;
+    pub fn new_project(&mut self, name: String, file_path: String, description: Option<String>) {
+        let project = Project::new(Some(name), description);
+        self.current_project = Some(project);
+        self.current_path = Some(file_path);
+    }
+
+    pub fn new_project_with_sample_data(&mut self, name: String, file_path: String, description: Option<String>) {
+        let mut project = Project::new(Some(name), None);
+        project.description = description;
+
+        // 1. Devices & Tags
+        // dev-001
+        let mut dev1 = Device::new("PLC_Main_Siemens".to_string());
+        dev1.protocol = ProtocolConfig::Simulation; // S7 not implemented
+        dev1.status = rscada_core::domain::device::DeviceStatus::Online;
+        
+        let tag1 = Tag {
+            id: uuid::Uuid::new_v4(),
+            name: "Main_Motor_Speed".to_string(),
+            address: "DB100.DBX0.0".to_string(),
+            data_type: DataType::Float32,
+            access_mode: AccessMode::ReadWrite,
+            description: None,
+            scaling: None,
+        };
+        dev1.add_tag(tag1.clone());
+        project.devices.push(dev1);
+
+        // dev-002
+        let mut dev2 = Device::new("Remote_IO_Unit_A".to_string());
+        dev2.protocol = ProtocolConfig::ModbusTcp { ip: "192.168.1.25".to_string(), port: 502, slave_id: 1 };
+        dev2.status = rscada_core::domain::device::DeviceStatus::Online;
+
+        let tag2 = Tag {
+            id: uuid::Uuid::new_v4(),
+            name: "Tank_Level".to_string(),
+            address: "DB200.DBW2".to_string(),
+            data_type: DataType::Int16,
+            access_mode: AccessMode::ReadOnly,
+            description: None,
+            scaling: None,
+        };
+        dev2.add_tag(tag2.clone());
+        project.devices.push(dev2);
+
+        // dev-003
+        let mut dev3 = Device::new("Energy_Meter_Gateway".to_string());
+        dev3.protocol = ProtocolConfig::ModbusTcp { ip: "192.168.1.100".to_string(), port: 502, slave_id: 1 };
+        dev3.status = rscada_core::domain::device::DeviceStatus::Offline;
+
+        let tag3 = Tag {
+            id: uuid::Uuid::new_v4(),
+            name: "Valve_Open".to_string(),
+            address: "DB300.DBX4.0".to_string(),
+            data_type: DataType::Boolean,
+            access_mode: AccessMode::ReadWrite,
+            description: None,
+            scaling: None,
+        };
+        dev3.add_tag(tag3.clone());
+        project.devices.push(dev3);
+
+        // dev-004
+        let mut dev4 = Device::new("OPC_UA_Server".to_string());
+        dev4.protocol = ProtocolConfig::Simulation; // OPC UA not implemented
+        dev4.status = rscada_core::domain::device::DeviceStatus::Online;
+
+        let tag4 = Tag {
+            id: uuid::Uuid::new_v4(),
+            name: "Temperature".to_string(),
+            address: "ns=2;s=Temperature".to_string(),
+            data_type: DataType::Float32,
+            access_mode: AccessMode::ReadOnly,
+            description: None,
+            scaling: None,
+        };
+        dev4.add_tag(tag4.clone());
+        project.devices.push(dev4);
+
+        // 2. Alarms
+        // alarm-001: Tank_Level High 90
+        project.alarm_rules.push(AlarmRule {
+            id: uuid::Uuid::new_v4(),
+            name: "Tank_Level_High".to_string(),
+            tag_id: tag2.id,
+            level: AlarmLevel::Warning,
+            condition: AlarmCondition::High(90.0),
+            message: "储罐液位过高".to_string(),
+            enabled: true,
+            delay_seconds: 0,
+            auto_ack: false,
+        });
+
+        // alarm-002: Temperature Low 18
+        project.alarm_rules.push(AlarmRule {
+            id: uuid::Uuid::new_v4(),
+            name: "Temperature_Low".to_string(),
+            tag_id: tag4.id,
+            level: AlarmLevel::Critical,
+            condition: AlarmCondition::Low(18.0),
+            message: "温度过低报警".to_string(),
+            enabled: true,
+            delay_seconds: 0,
+            auto_ack: false,
+        });
+
+        // alarm-003: Main_Motor_Speed Equal 0
+        project.alarm_rules.push(AlarmRule {
+            id: uuid::Uuid::new_v4(),
+            name: "Motor_Stop".to_string(),
+            tag_id: tag1.id,
+            level: AlarmLevel::Info,
+            condition: AlarmCondition::Equal(0.0),
+            message: "电机停止".to_string(),
+            enabled: false,
+            delay_seconds: 0,
+            auto_ack: false,
+        });
+
+        // 3. Users
+        project.users.push(User {
+            id: uuid::Uuid::new_v4(),
+            username: "管理员".to_string(),
+            password_hash: "admin".to_string(), // In real app, hash this
+            role: Role::Admin,
+            enabled: true,
+        });
+        project.users.push(User {
+            id: uuid::Uuid::new_v4(),
+            username: "操作员".to_string(),
+            password_hash: "operator".to_string(),
+            role: Role::Operator,
+            enabled: true,
+        });
+        project.users.push(User {
+            id: uuid::Uuid::new_v4(),
+            username: "工程师".to_string(),
+            password_hash: "engineer".to_string(),
+            role: Role::Engineer,
+            enabled: false,
+        });
+
+        // 4. Recipes
+        use rscada_core::domain::recipe::Recipe;
+        project.recipes.push(Recipe {
+            id: uuid::Uuid::new_v4(),
+            name: "产品A配方".to_string(),
+            description: Some("生产产品A的标准配方".to_string()),
+            param_count: 12,
+            created_at: chrono::Utc::now(),
+        });
+        project.recipes.push(Recipe {
+            id: uuid::Uuid::new_v4(),
+            name: "产品B配方".to_string(),
+            description: Some("生产产品B的优化配方".to_string()),
+            param_count: 8,
+            created_at: chrono::Utc::now(),
+        });
+        project.recipes.push(Recipe {
+            id: uuid::Uuid::new_v4(),
+            name: "调试配方".to_string(),
+            description: Some("用于设备调试的配方".to_string()),
+            param_count: 5,
+            created_at: chrono::Utc::now(),
+        });
+
+        // 5. Views
+        project.views.push(View {
+            id: uuid::Uuid::new_v4(),
+            name: "主控面板".to_string(),
+            width: 1920,
+            height: 1080,
+            content: "[]".to_string(),
+        });
+        project.views.push(View {
+            id: uuid::Uuid::new_v4(),
+            name: "设备监控".to_string(),
+            width: 1920,
+            height: 1080,
+            content: "[]".to_string(),
+        });
+        project.views.push(View {
+            id: uuid::Uuid::new_v4(),
+            name: "报警概览".to_string(),
+            width: 1920,
+            height: 1080,
+            content: "[]".to_string(),
+        });
+         project.views.push(View {
+            id: uuid::Uuid::new_v4(),
+            name: "趋势分析".to_string(),
+            width: 1920,
+            height: 1080,
+            content: "[]".to_string(),
+        });
+
+        self.current_project = Some(project);
+        self.current_path = Some(file_path);
+    }
+
+    pub fn get_current_project(&self) -> Option<&Project> {
+        self.current_project.as_ref()
     }
 
     pub fn load_project(&mut self, path: &str) -> Result<()> {
@@ -45,7 +243,7 @@ impl ProjectService {
 
     pub fn update_project_info(&mut self, name: String, description: String, require_login: bool, auto_login_user: Option<String>, session_timeout: u32) {
         if let Some(project) = &mut self.current_project {
-            project.name = name;
+            project.name = Some(name);
             project.description = if description.is_empty() { None } else { Some(description) };
             project.auth_policy.require_login = require_login;
             project.auth_policy.auto_login_user = auto_login_user;

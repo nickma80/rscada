@@ -10,10 +10,10 @@ export component SideBar {
     callback page-changed(string);
     callback collapse-toggled;
     
-    width: collapsed ? 64px : 240px;
+    width: collapsed ? 64px : 260px;
     
     Rectangle {
-        width: collapsed ? 64px : 240px;
+        width: collapsed ? 64px : 260px;
         background: Theme.card;
         
         animate width { duration: 300ms; easing: ease-in-out; }
@@ -41,7 +41,7 @@ export component SideBar {
                 }
                 
                 if (!collapsed) : Text {
-                    text: "Pixso SCADA";
+                    text: I18n.t("app.title", I18n.locale_version);
                     color: Theme.primary;
                     font-size: Theme.font-size-lg;
                     font-weight: 700;
@@ -58,6 +58,21 @@ export component SideBar {
                 active: current-page == "home";
                 collapsed: root.collapsed;
                 clicked => { root.page-changed("home"); }
+            }
+            Rectangle {
+                height: 1px;
+                background: Theme.border;
+            }
+
+            Rectangle {
+               Text {
+                    text: I18n.t("sidebar.menu.project_resources", I18n.locale_version);
+                    color: Theme.foreground;
+                    font-size: Theme.font-size-sm;
+                    font-weight: 500;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+               }
             }
 
             NavItem {

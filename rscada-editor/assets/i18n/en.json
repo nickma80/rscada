@@ -1,7 +1,18 @@
 {
   "app.title": "RSCADA - Industrial Control System",
 
-  "sidebar.menu.home": "Home",
+  "project.unnamed": "UnTitled Project",
+  "project.new_title": "New Project",
+  "project.name": "Project Name",
+  "project.name_placeholder": "Enter project name",
+  "project.description": "Description",
+  "project.description_placeholder": "Enter project description (optional)",
+  "project.path": "Save Path",
+  "project.path_placeholder": "Select save path",
+  "project.include_sample_data": "Include sample data",
+
+  "sidebar.menu.project_resources": "Project Resources",
+  "sidebar.menu.home": "Projects",
   "sidebar.menu.devices": "Devices",
   "sidebar.menu.tags": "Tags",
   "sidebar.menu.alarms": "Alarms",
@@ -10,15 +21,18 @@
   "sidebar.menu.views": "Views",
   "sidebar.collapse": "Collapse Sidebar",
 
-  "topbar.project_id": "Project ID:",
+  "topbar.project_id": "Project Name:",
   "topbar.run": "▶ Run",
   "topbar.pause": "⏸ Pause",
 
   "common.actions": "Actions",
-  "common.refresh": "↻ Refresh",
+  "common.refresh": "Refresh",
   "common.delete": "Delete",
   "common.edit": "Edit",
   "common.preview": "Preview",
+  "common.browse": "Browse",
+  "common.cancel": "Cancel",
+  "common.create": "Create",
   "common.enabled": "Enabled",
   "common.disabled": "Disabled",
   "common.online": "Online",
@@ -27,6 +41,8 @@
   "common.today": "Today",
   "common.this_week": "This Week",
   "common.this_month": "This Month",
+  "common.description": "Description",
+  "common.created_at": "Created At",
 
   "device.title": "Devices",
   "device.subtitle": "Configure connections to external controllers (PLC, IOC)",
@@ -42,6 +58,9 @@
   "device.table.configure": "Configure",
   "device.table.empty": "No devices",
   "device.table.hint_add_first": "Click '+ Add Device' to add the first device",
+  "device.status.online": "Online",
+  "device.status.offline": "Offline",
+  "device.status.error": "Error",
 
   "tag.table.name": "Tag Name",
   "tag.table.device": "Device",
@@ -111,5 +130,19 @@
   "dashboard.production_stats": "Production Stats",
   "dashboard.good_items": "Good Items",
   "dashboard.bad_items": "Bad Items",
-  "dashboard.pass_rate": "Pass Rate"
+  "dashboard.pass_rate": "Pass Rate",
+
+  "recipe.title": "Recipes",
+  "recipe.subtitle": "Manage production recipes",
+  "recipe.search_placeholder": "Search recipe name or description...",
+  "recipe.count_prefix": "Current ",
+  "recipe.count_suffix": " recipes",
+  "recipe.add": "+ New Recipe",
+  "recipe.table.name": "Recipe Name",
+  "recipe.table.type": "Type",
+  "recipe.table.parameters_count": "Parameters Count",
+  "recipe.table.parameters": "Parameters",
+  "recipe.table.design": "Design",
+  "recipe.table.no_data": "No recipes",
+  "recipe.table.hint_add_first": "Click '+ New Recipe' to add the first recipe"
 }

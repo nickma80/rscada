@@ -3,3 +3,7 @@ export global I18n {
     callback set_locale(string);
     in-out property <int> locale_version: 0;
 }
+
+export global Utils {
+    pure callback contains(string, string) -> bool;
+}

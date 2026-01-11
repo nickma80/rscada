@@ -10,6 +10,7 @@ pub struct Device {
     pub protocol: ProtocolConfig,
     pub tags: Vec<Tag>,
     pub enabled: bool,
+    pub status: DeviceStatus,
 }
 
 impl Device {
@@ -21,6 +22,7 @@ impl Device {
             protocol: ProtocolConfig::Simulation,
             tags: Vec::new(),
             enabled: true,
+            status: DeviceStatus::Offline,
         }
     }
 
@@ -49,6 +51,13 @@ impl Device {
             None
         }
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum DeviceStatus {
+    Online,
+    Offline,
+    Error,
 }
 
 /// 协议配置枚举

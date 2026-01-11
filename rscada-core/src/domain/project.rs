@@ -5,18 +5,20 @@ use super::device::{Device, Tag, DataType, AccessMode, Scaling, ProtocolConfig};
 use super::view::View;
 use super::storage::StorageConfig;
 use super::user::{User, Role};
+use super::recipe::Recipe;
 
 /// 工程聚合根
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Project {
     pub id: Uuid,
-    pub name: String,
+    pub name: Option<String>,
     pub description: Option<String>,
     pub version: String, 
     pub devices: Vec<Device>,
     pub views: Vec<View>,
     pub users: Vec<User>,
     pub alarm_rules: Vec<AlarmRule>,
+    pub recipes: Vec<Recipe>,
     pub auth_policy: AuthPolicy,
     #[serde(default)]
     pub storage_config: Option<StorageConfig>,
@@ -25,16 +27,17 @@ pub struct Project {
 }
 
 impl Project {
-    pub fn new(name: String) -> Self {
+    pub fn new(name: Option<String>, description: Option<String>) -> Self {
         Self {
             id: Uuid::new_v4(),
-            name,
-            description: None,
+            name: name,
+            description: description,
             version: "1.0.0".to_string(),
             devices: Vec::new(),
             views: Vec::new(),
             users: Vec::new(),
             alarm_rules: Vec::new(),
+            recipes: Vec::new(),
             auth_policy: AuthPolicy::default(),
             storage_config: None,
             created_at: chrono::Utc::now(),
@@ -178,6 +181,26 @@ impl Project {
             Some(user)
         } else {
             None
+        }
+    }
+}
+
+impl Default for Project {
+    fn default() -> Self {
+        Self {
+            id: Uuid::new_v4(),
+            name: None,
+            description: None,
+            version: "1.0.0".to_string(),
+            devices: Vec::new(),
+            views: Vec::new(),
+            users: Vec::new(),
+            alarm_rules: Vec::new(),
+            recipes: Vec::new(),
+            auth_policy: AuthPolicy::default(),
+            storage_config: None,
+            created_at: chrono::Utc::now(),
+            updated_at: chrono::Utc::now(),
         }
     }
 }

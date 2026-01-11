@@ -1,0 +1,74 @@
+export struct ProjectData {
+    id: string,
+    name: string,
+    path: string,
+    description: string,
+    created_at: string,
+    updated_at: string,
+}
+
+export struct DeviceData {
+    id: string,
+    name: string,
+    protocol: string,
+    ip_address: string,
+    port: string,
+    enabled: bool,
+    status: string,
+}
+
+export struct AlarmData {
+    id: string,
+    tag_name: string,
+    condition: string, // "Low" | "High" | "Equal" | "Change"
+    threshold: string,
+    priority: string,  // "Info" | "Warning" | "Critical"
+    message: string,
+    enabled: bool,
+}
+
+export struct RecipeData {
+    id: string,
+    name: string,
+    description: string,
+    param_count: int,
+    created_at: string,
+}
+
+
+export struct TagData {
+    id: string,
+    name: string,
+    device_name: string,
+    address: string,
+    data_type: string, // "Boolean" | "Integer" | "Float" | "String"
+    access: string,    // "Read" | "Read/Write"
+    value: string,
+}
+
+export struct UserData {
+    id: string,
+    name: string,
+    email: string,
+    role: string,      // "Admin" | "User" | "Operator"
+    status: string,    // "Active" | "Inactive"
+    last_login: string,
+}
+
+export struct ViewData {
+    id: string,
+    name: string,
+    description: string,
+    view-type: string,
+    created-at: string,
+    updated-at: string,
+    is-active: bool,
+}
+
+export struct ViewEditData {
+    id: string,
+    name: string,
+    description: string,
+    view-type: string,
+}
+

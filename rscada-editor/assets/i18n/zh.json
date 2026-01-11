@@ -1,16 +1,27 @@
 {
   "app.title": "RSCADA - 工业控制系统",
 
-  "sidebar.menu.home": "首页",
+  "project.unnamed": "未命名项目",
+  "project.new_title": "新建项目",
+  "project.name": "项目名称",
+  "project.name_placeholder": "请输入项目名称",
+  "project.description": "项目描述",
+  "project.description_placeholder": "请输入项目描述 (可选)",
+  "project.path": "保存路径",
+  "project.path_placeholder": "请选择保存路径",
+  "project.include_sample_data": "包含示例数据",
+
+  "sidebar.menu.project_resources": "项目资源",
+  "sidebar.menu.home": "项目管理",
   "sidebar.menu.devices": "设备管理",
-  "sidebar.menu.tags": "变量",
+  "sidebar.menu.tags": "变量管理",
   "sidebar.menu.alarms": "报警设置",
   "sidebar.menu.users": "用户管理",
   "sidebar.menu.recipes": "配方管理",
   "sidebar.menu.views": "视图管理",
   "sidebar.collapse": "折叠侧边栏",
 
-  "topbar.project_id": "项目 ID:",
+  "topbar.project_id": "项目名称:",
   "topbar.run": "▶ 运行仿真",
   "topbar.pause": "⏸ 暂停仿真",
 
@@ -19,6 +30,9 @@
   "common.delete": "删除",
   "common.edit": "编辑",
   "common.preview": "预览",
+  "common.browse": "浏览",
+  "common.cancel": "取消",
+  "common.create": "创建",
   "common.enabled": "启用",
   "common.disabled": "禁用",
   "common.online": "在线",
@@ -27,6 +41,8 @@
   "common.today": "今日",
   "common.this_week": "本周",
   "common.this_month": "本月",
+  "common.description": "描述",
+  "common.created_at": "创建时间",
 
   "device.title": "设备管理",
   "device.subtitle": "配置与外部控制器(PLC, IOC)的连接通道",
@@ -42,6 +58,9 @@
   "device.table.configure": "配置",
   "device.table.empty": "暂无设备数据",
   "device.table.hint_add_first": "点击右上角「新增设备」按钮添加第一个设备",
+  "device.status.online": "在线",
+  "device.status.offline": "离线",
+  "device.status.error": "错误",
 
   "tag.table.name": "变量名称",
   "tag.table.device": "关联设备",
@@ -111,5 +130,19 @@
   "dashboard.production_stats": "生产统计",
   "dashboard.good_items": "合格品",
   "dashboard.bad_items": "次品",
-  "dashboard.pass_rate": "合格率"
+  "dashboard.pass_rate": "合格率",
+
+  "recipe.title": "配方管理",
+  "recipe.subtitle": "管理生产配方",
+  "recipe.search_placeholder": "搜索配方名称或描述...",
+  "recipe.count_prefix": "当前 ",
+  "recipe.count_suffix": " 个配方",
+  "recipe.add": "+ 新增配方",
+  "recipe.table.name": "配方名称",
+  "recipe.table.type": "类型",
+  "recipe.table.parameters_count": "参数数量",
+  "recipe.table.parameters": "参数",
+  "recipe.table.design": "设计",
+  "recipe.table.no_data": "暂无配方数据",
+  "recipe.table.hint_add_first": "点击右上角「新增配方」按钮添加第一个配方"
 }

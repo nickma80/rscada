@@ -65,5 +65,9 @@ export component Input {
         }
     }
     
-    touch := TouchArea { }
+    touch := TouchArea {
+        clicked => {
+            input-field.focus();
+        }
+    }
 }

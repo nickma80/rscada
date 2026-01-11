@@ -1,0 +1,45 @@
+import { Theme } from "../theme.slint";
+
+export component CheckBox {
+    in-out property <bool> checked: false;
+    in property <string> text: "";
+    callback toggled(bool);
+
+    HorizontalLayout {
+        spacing: Theme.spacing-sm;
+        
+        TouchArea {
+            clicked => {
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+            }
+            
+            HorizontalLayout {
+                spacing: Theme.spacing-sm;
+                alignment: center;
+                
+                Rectangle {
+                    width: 18px;
+                    height: 18px;
+                    border-width: 1px;
+                    border-color: root.checked ? Theme.primary : Theme.input;
+                    background: root.checked ? Theme.primary : Theme.card;
+                    border-radius: 2px;
+
+                    if (root.checked) : Path {
+                        stroke: #ffffff;
+                        stroke-width: 2px;
+                        commands: "M 3 9 L 7 13 L 15 5";
+                    }
+                }
+
+                if (root.text != "") : Text {
+                    text: root.text;
+                    color: Theme.foreground;
+                    font-size: Theme.font-size-sm;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}

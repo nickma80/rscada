@@ -2,7 +2,8 @@ import { Theme } from "../theme.slint";
 import { I18n } from "../globals.slint";
 import { Button } from "../components/button.slint";
 import { Input } from "../components/input.slint";
-import { DeviceTable, DeviceData } from "../components/device_table.slint";
+import { DeviceTable } from "../components/device_table.slint";
+import {DeviceData} from "../components/data_type.slint";
 import { ScrollView } from "std-widgets.slint";
 
 export component DeviceManagerPage {
@@ -66,6 +67,7 @@ export component DeviceManagerPage {
             
             DeviceTable {
                 devices: root.devices;
+                search-text: root.search-text;
                 
                 edit-clicked(index) => {
                     root.edit-device(index);

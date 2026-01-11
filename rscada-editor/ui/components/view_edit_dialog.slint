@@ -2,13 +2,7 @@ import { Theme } from "../theme.slint";
 import { Button } from "./button.slint";
 import { Input } from "./input.slint";
 import { Card } from "./card.slint";
-
-export struct ViewEditData {
-    id: string,
-    name: string,
-    description: string,
-    view-type: string,
-}
+import { ViewEditData } from "./data_type.slint";
 
 export component ViewEditDialog {
     in-out property <bool> show: false;

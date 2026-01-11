@@ -1,14 +1,6 @@
 import { Theme } from "../theme.slint";
 import { I18n } from "../globals.slint";
-
-export struct UserData {
-    id: string,
-    name: string,
-    email: string,
-    role: string,      // "Admin" | "User" | "Operator"
-    status: string,    // "Active" | "Inactive"
-    last_login: string,
-}
+import { UserData } from "./data_type.slint";
 
 export component UserTable {
     in property <[UserData]> users: [];

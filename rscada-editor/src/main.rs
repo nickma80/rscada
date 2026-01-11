@@ -1,6 +1,5 @@
-mod application {
-    pub mod project_service;
-}
+pub mod application;
+pub mod presentation;
 
 // UI 初始化逻辑直接在 main.rs 中处理
 
@@ -12,9 +11,10 @@ use rscada_core::infra::project_repo_fs::ProjectRepoFS;
 use rscada_core::repo::project_repo::ProjectRepo;
 use rscada_core::infra::widget_repo_fs::WidgetRepoFs;
 use rscada_core::repo::widget_repo::WidgetRepo;
-use rscada_core::domain::i18n::I18nService;
+use rscada_core::repo::i18n_service::I18nService;
 use rscada_core::infra::language_repo_fs::LanguageRepoFs;
 use slint::ComponentHandle;
+use crate::presentation::view_model::{AppState, ViewModel};
 
 slint::include_modules!();
 
@@ -41,35 +41,10 @@ async fn main() -> Result<(), slint::PlatformError> {
         tracing::error!("Failed to load default locale: {}", e);
     }
 
-    // I18n 全局桥接
-    {
-        let i18n = ui.global::<crate::I18n>();
-        let service = i18n_service.clone();
-        i18n.on_t(move |key, _| {
-            slint::SharedString::from(service.t(key.as_str()))
-        });
-
-        let i18n = ui.global::<crate::I18n>();
-        let service = i18n_service.clone();
-        let ui_handle = ui.as_weak();
-        i18n.on_set_locale(move |locale_str| {
-            let locale = match locale_str.as_str() {
-                "zh-CN" | "zh" | "中文" | "简体中文" => rscada_core::domain::i18n::Locale::ZhCN,
-                "en-US" | "en" | "English" | "英文" => rscada_core::domain::i18n::Locale::EnUS,
-                _ => match locale_str.parse() {
-                    Ok(l) => l,
-                    Err(_) => rscada_core::domain::i18n::Locale::ZhCN,
-                }
-            };
-
-            if let Err(e) = service.set_locale(locale) {
-                tracing::error!("Failed to set locale: {}", e);
-            } else if let Some(ui) = ui_handle.upgrade() {
-                let i18n = ui.global::<crate::I18n>();
-                i18n.set_locale_version(i18n.get_locale_version() + 1);
-            }
-        });
-    }
+    // Initialize View Model
+    let app_state = AppState::new(project_service, widget_repo, i18n_service);
+    let view_model = ViewModel::new(app_state);
+    view_model.init(&ui);
 
     ui.run()
 }

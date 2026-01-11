@@ -16,5 +16,4 @@ pub mod storage;
 
 pub mod svg;
 pub mod i18n;
-
-
+pub mod recipe;

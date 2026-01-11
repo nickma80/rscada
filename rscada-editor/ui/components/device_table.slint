@@ -1,17 +1,10 @@
 import { Theme } from "../theme.slint";
-import { I18n } from "../globals.slint";
-
-export struct DeviceData {
-    id: string,
-    name: string,
-    protocol: string,
-    ip_address: string,
-    port: string,
-    status: string, // "online" | "offline" | "error"
-}
+import { I18n, Utils } from "../globals.slint";
+import { DeviceData } from "./data_type.slint";
 
 export component DeviceTable {
     in property <[DeviceData]> devices: [];
+    in property <string> search-text: "";
     
     callback edit-clicked(int /* index */);
     callback delete-clicked(int /* index */);
@@ -136,7 +129,9 @@ export component DeviceTable {
                 padding: Theme.spacing-sm;
                 spacing: 2px;
                 for device[idx] in devices : Rectangle {
-                    height: 56px;
+                    property <bool> is-visible: search-text == "" || Utils.contains(device.name, search-text) || Utils.contains(device.ip_address, search-text);
+                    visible: is-visible;
+                    height: is-visible ? 56px : 0px;
                     background: touch.has-hover ? Theme.muted.with-alpha(0.3) : transparent;
                     border-radius: Theme.radius;
                     

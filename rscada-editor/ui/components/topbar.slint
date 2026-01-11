@@ -4,7 +4,7 @@ import { Button } from "./button.slint";
 import { Icon } from "./icon.slint";
 
 export component TopBar {
-    in property <string> project-id: "demo-project";
+    in property <string> project-name: "";
     callback run-clicked;
     callback pause-clicked;
     callback settings-clicked;
@@ -41,7 +41,7 @@ export component TopBar {
                 max-width: 160px;
             }
             Text {
-                text: project-id;
+                text: project-name;
                 color: Theme.foreground;
                 font-size: Theme.font-size-sm;
                 font-weight: 600;

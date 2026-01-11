@@ -10,6 +10,7 @@ import { Icon } from "components/icon.slint";
 import { NavItem } from "components/nav_item.slint";
 import { DeviceTable} from "components/device_table.slint";
 import { DeviceEditDialog } from "components/device_edit_dialog.slint";
+import { TagEditDialog } from "components/tag_edit_dialog.slint";
 import { ViewEditDialog } from "components/view_edit_dialog.slint";
 import { SettingsDialog } from "components/settings_dialog.slint";
 import { Dialog } from "components/dialog.slint";
@@ -76,6 +77,20 @@ export component MainWindow inherits Window {
     in-out property <string> device-dialog-port: "502";
     in-out property <bool> device-dialog-enabled: true;
 
+    // Tag Dialog
+    in-out property <bool> show-tag-dialog: false;
+    in-out property <bool> tag-dialog-is-edit: false;
+    in-out property <string> tag-dialog-id: "";
+    in-out property <string> tag-dialog-name: "";
+    in-out property <string> tag-dialog-device: "";
+    in-out property <string> tag-dialog-address: "";
+    in-out property <string> tag-dialog-type: "Boolean";
+    in-out property <string> tag-dialog-access: "Read/Write";
+    in-out property <[string]> device-names: [];
+
+    // Delete Dialog
+    in-out property <int> delete-tag-index: -1;
+
     callback create-project(string, string, string, bool);
     callback browse-project-path();
     callback open-project();
@@ -86,6 +101,10 @@ export component MainWindow inherits Window {
     callback request-add-device(string, string, string, string, bool); // name, protocol, ip, port, enabled
     callback request-update-device(string, string, string, string, string, bool); // id, name, protocol, ip, port, enabled
     callback request-delete-device(string); // id
+
+    callback request-add-tag(string, string, string, string, string); // name, device, address, type, access
+    callback request-update-tag(string, string, string, string, string, string); // id, name, device, address, type, access
+    callback request-delete-tag(string); // id
     
     HorizontalLayout {
         height: 100%;
@@ -174,12 +193,31 @@ export component MainWindow inherits Window {
                             tags: root.tags;
                             search-text <=> root.search-text;
                             
+                            add-tag() => {
+                                root.tag-dialog-is-edit = false;
+                                root.tag-dialog-id = "";
+                                root.tag-dialog-name = "";
+                                root.tag-dialog-device = "";
+                                root.tag-dialog-address = "";
+                                root.tag-dialog-type = "Boolean";
+                                root.tag-dialog-access = "Read/Write";
+                                root.show-tag-dialog = true;
+                            }
+
                             edit-tag(index) => {
-                                debug("Edit tag at index: ", index);
+                                root.tag-dialog-is-edit = true;
+                                root.tag-dialog-id = root.tags[index].id;
+                                root.tag-dialog-name = root.tags[index].name;
+                                root.tag-dialog-device = root.tags[index].device_name;
+                                root.tag-dialog-address = root.tags[index].address;
+                                root.tag-dialog-type = root.tags[index].data_type;
+                                root.tag-dialog-access = root.tags[index].access;
+                                root.show-tag-dialog = true;
                             }
                             
                             delete-tag(index) => {
-                                debug("Delete tag at index: ", index);
+                                root.delete-tag-index = index;
+                                root.show-delete-dialog = true;
                             }
                         }
                         
@@ -338,6 +376,30 @@ export component MainWindow inherits Window {
         }
     }
 
+    TagEditDialog {
+        show: root.show-tag-dialog;
+        is-edit-mode: root.tag-dialog-is-edit;
+        tag-id: root.tag-dialog-id;
+        tag-name <=> root.tag-dialog-name;
+        tag-device <=> root.tag-dialog-device;
+        tag-address <=> root.tag-dialog-address;
+        tag-type <=> root.tag-dialog-type;
+        tag-access <=> root.tag-dialog-access;
+        devices: root.device-names;
+
+        confirm(id, name, device, address, type, access) => {
+            if (root.tag-dialog-is-edit) {
+                root.request-update-tag(id, name, device, address, type, access);
+            } else {
+                root.request-add-tag(name, device, address, type, access);
+            }
+            root.show-tag-dialog = false;
+        }
+        cancel => {
+            root.show-tag-dialog = false;
+        }
+    }
+
     Dialog {
         show: root.show-delete-dialog;
         title: I18n.t("common.delete", I18n.locale_version);
@@ -350,8 +412,12 @@ export component MainWindow inherits Window {
             if (root.current-page == "devices" && root.delete-device-index >= 0) {
                  root.request-delete-device(root.devices[root.delete-device-index].id);
             }
+            if (root.current-page == "tags" && root.delete-tag-index >= 0) {
+                 root.request-delete-tag(root.tags[root.delete-tag-index].id);
+            }
             root.show-delete-dialog = false;
             root.delete-device-index = -1;
+            root.delete-tag-index = -1;
         }
         cancel => {
             root.show-delete-dialog = false;

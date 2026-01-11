@@ -69,6 +69,12 @@
   "device.status.offline": "Offline",
   "device.status.error": "Error",
 
+  "tag.dialog.new_title": "New Tag",
+  "tag.dialog.edit_title": "Edit Tag",
+  "tag.dialog.name_placeholder": "Enter tag name",
+  "tag.dialog.device_placeholder": "Select device",
+  "tag.dialog.address_placeholder": "Enter address (e.g. DB1.DBX0.0)",
+
   "tag.table.name": "Tag Name",
   "tag.table.device": "Device",
   "tag.table.address": "Address",

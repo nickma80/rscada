@@ -148,6 +148,8 @@ export component TagTable {
                     
                     animate background { duration: 150ms; }
                     
+                    touch := TouchArea { }
+
                     HorizontalLayout {
                         padding-left: Theme.spacing-lg;
                         padding-right: Theme.spacing-lg;
@@ -324,8 +326,6 @@ export component TagTable {
                             }
                         }
                     }
-                    
-                    touch := TouchArea { }
                 }
                 
                 if (tags.length == 0) : Rectangle {

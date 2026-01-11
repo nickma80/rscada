@@ -1,0 +1,190 @@
+import { Theme } from "../theme.slint";
+import { Button } from "./button.slint";
+import { Input } from "./input.slint";
+import { CheckBox } from "./checkbox.slint";
+import { ComboBox } from "./combo_box.slint";
+import { I18n } from "../globals.slint";
+
+export component TagEditDialog {
+    in-out property <bool> show: false;
+    in-out property <string> tag-id: "";
+    in-out property <string> tag-name: "";
+    in-out property <string> tag-device: "";
+    in-out property <string> tag-address: "";
+    in-out property <string> tag-type: "Boolean"; // Default
+    in-out property <string> tag-access: "Read/Write"; // Default
+    in property <bool> is-edit-mode: false;
+    
+    in property <[string]> devices: [];
+
+    callback confirm(string /* id */, string /* name */, string /* device */, string /* address */, string /* type */, string /* access */);
+    callback cancel;
+    
+    if (show) : Rectangle {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        background: #00000080;
+        z: 1000; // Ensure it's on top
+        
+        TouchArea {
+            // Block clicks below
+        }
+        
+        // Centered dialog
+        Rectangle {
+            x: (parent.width - 500px) / 2;
+            y: (parent.height - 600px) / 2;
+            width: 500px;
+            height: 600px;
+            background: Theme.card;
+            border-radius: Theme.radius-lg;
+            border-width: 1px;
+            border-color: Theme.border;
+            
+            VerticalLayout {
+                padding: Theme.spacing-xl;
+                spacing: Theme.spacing-lg;
+                
+                Text {
+                    text: is-edit-mode ? I18n.t("tag.dialog.edit_title", I18n.locale_version) : I18n.t("tag.dialog.new_title", I18n.locale_version);
+                    color: Theme.foreground;
+                    font-size: Theme.font-size-xl;
+                    font-weight: 700;
+                }
+                
+                // Name
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    Text {
+                        text: I18n.t("tag.table.name", I18n.locale_version) + " *";
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    Input {
+                        text <=> tag-name;
+                        placeholder: I18n.t("tag.dialog.name_placeholder", I18n.locale_version);
+                    }
+                }
+
+                // Device
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    z: 100; // Ensure popup is on top
+                    Text {
+                        text: I18n.t("tag.table.device", I18n.locale_version);
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    ComboBox {
+                        model: devices;
+                        current-value <=> tag-device;
+                        placeholder: I18n.t("tag.dialog.device_placeholder", I18n.locale_version);
+                    }
+                }
+                
+                // Address
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    Text {
+                        text: I18n.t("tag.table.address", I18n.locale_version);
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    Input {
+                        text <=> tag-address;
+                        placeholder: I18n.t("tag.dialog.address_placeholder", I18n.locale_version);
+                    }
+                }
+                
+                // Type
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    Text {
+                        text: I18n.t("tag.table.type", I18n.locale_version);
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    HorizontalLayout {
+                        spacing: Theme.spacing-sm;
+                        Button {
+                            text: "Bool";
+                            height: 32px;
+                            primary: tag-type == "Boolean";
+                            clicked => { tag-type = "Boolean"; }
+                        }
+                        Button {
+                            text: "Int";
+                            height: 32px;
+                            primary: tag-type == "Integer";
+                            clicked => { tag-type = "Integer"; }
+                        }
+                        Button {
+                            text: "Float";
+                            height: 32px;
+                            primary: tag-type == "Float";
+                            clicked => { tag-type = "Float"; }
+                        }
+                        Button {
+                            text: "String";
+                            height: 32px;
+                            primary: tag-type == "String";
+                            clicked => { tag-type = "String"; }
+                        }
+                    }
+                }
+
+                // Access
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    Text {
+                        text: I18n.t("tag.table.access", I18n.locale_version);
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    HorizontalLayout {
+                        spacing: Theme.spacing-sm;
+                        Button {
+                            text: "Read";
+                            height: 32px;
+                            primary: tag-access == "Read";
+                            clicked => { tag-access = "Read"; }
+                        }
+                        Button {
+                            text: "Read/Write";
+                            height: 32px;
+                            primary: tag-access == "Read/Write";
+                            clicked => { tag-access = "Read/Write"; }
+                        }
+                    }
+                }
+                
+                Rectangle { vertical-stretch: 1; }
+                
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: Theme.spacing-md;
+                    
+                    Button {
+                        text: I18n.t("common.cancel", I18n.locale_version);
+                        clicked => { root.cancel(); }
+                    }
+                    
+                    Button {
+                        text: I18n.t("common.confirm", I18n.locale_version);
+                        primary: true;
+                        clicked => {
+                             root.confirm(tag-id, tag-name, tag-device, tag-address, tag-type, tag-access);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

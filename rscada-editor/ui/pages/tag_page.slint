@@ -9,6 +9,7 @@ export component TagManagerPage {
     in property <[TagData]> tags: [];
     in-out property <string> search-text: "";
     
+    callback add-tag();
     callback edit-tag(int);
     callback delete-tag(int);
     
@@ -55,6 +56,7 @@ export component TagManagerPage {
             Button {
                 text: "+ 新增变量";
                 primary: true;
+                clicked => { root.add-tag(); }
             }
         }
             

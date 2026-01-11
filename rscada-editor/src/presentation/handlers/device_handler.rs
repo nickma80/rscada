@@ -26,12 +26,11 @@ pub fn init(state: Rc<AppState>, ui: Weak<MainWindow>) {
         let ui_for_update = ui.as_weak();
         ui.on_request_update_device(move |id, name, protocol, ip, port, enabled| {
             let mut pm = state_for_update.project_service.lock().unwrap();
-            if let Some(_) = pm.update_device_with_details(id.to_string(), name.to_string(), protocol.to_string(), ip.to_string(), port.to_string(), enabled) {
-                if let Some(ui) = ui_for_update.upgrade() {
-                    if let Some(project) = &pm.current_project {
-                        let path = pm.current_path.clone().unwrap_or_default();
-                        update_ui_with_project(&ui, project, &path);
-                    }
+            pm.update_device_with_details(id.to_string(), name.to_string(), protocol.to_string(), ip.to_string(), port.to_string(), enabled);
+            if let Some(ui) = ui_for_update.upgrade() {
+                if let Some(project) = &pm.current_project {
+                    let path = pm.current_path.clone().unwrap_or_default();
+                    update_ui_with_project(&ui, project, &path);
                 }
             }
         });

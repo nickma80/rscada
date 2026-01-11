@@ -69,6 +69,12 @@
   "device.status.offline": "离线",
   "device.status.error": "错误",
 
+  "tag.dialog.new_title": "新建变量",
+  "tag.dialog.edit_title": "编辑变量",
+  "tag.dialog.name_placeholder": "请输入变量名称",
+  "tag.dialog.device_placeholder": "请选择关联设备",
+  "tag.dialog.address_placeholder": "请输入地址 (如: DB1.DBX0.0)",
+
   "tag.table.name": "变量名称",
   "tag.table.device": "关联设备",
   "tag.table.address": "地址",

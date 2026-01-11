@@ -19,6 +19,7 @@ pub fn update_ui_with_project(ui: &MainWindow, project: &Project, path: &str) {
     // 1. Devices
     let mut device_data: Vec<DeviceData> = Vec::new();
     let mut tag_data: Vec<TagData> = Vec::new();
+    let mut device_names: Vec<SharedString> = Vec::new();
 
     for device in &project.devices {
         let (proto_str, ip, port) = match &device.protocol {
@@ -39,22 +40,38 @@ pub fn update_ui_with_project(ui: &MainWindow, project: &Project, path: &str) {
                 rscada_core::domain::device::DeviceStatus::Error => "error",
             }),
         });
+        
+        device_names.push(SharedString::from(device.name.clone()));
 
         // Collect Tags
         for tag in &device.tags {
+             let type_str = match tag.data_type {
+                 rscada_core::domain::device::DataType::Boolean => "Boolean",
+                 rscada_core::domain::device::DataType::Int16 => "Integer",
+                 rscada_core::domain::device::DataType::Float32 => "Float",
+                 rscada_core::domain::device::DataType::String => "String",
+                 _ => "Integer", // Fallback or handle other types
+             };
+             let access_str = match tag.access_mode {
+                 rscada_core::domain::device::AccessMode::ReadOnly => "Read",
+                 rscada_core::domain::device::AccessMode::ReadWrite => "Read/Write",
+                 _ => "Read/Write",
+             };
+
              tag_data.push(TagData {
                 id: SharedString::from(tag.id.to_string()),
                 name: SharedString::from(tag.name.clone()),
                 device_name: SharedString::from(device.name.clone()),
                 address: SharedString::from(tag.address.clone()),
-                data_type: SharedString::from(format!("{:?}", tag.data_type)),
-                access: SharedString::from(format!("{:?}", tag.access_mode)),
+                data_type: SharedString::from(type_str),
+                access: SharedString::from(access_str),
                 value: SharedString::from("0"), // Default value
             });
         }
     }
     ui.set_devices(ModelRc::new(VecModel::from(device_data)));
     ui.set_tags(ModelRc::new(VecModel::from(tag_data)));
+    ui.set_device_names(ModelRc::new(VecModel::from(device_names)));
 
     // 2. Alarms
     let mut alarm_data: Vec<AlarmData> = Vec::new();

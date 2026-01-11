@@ -10,6 +10,7 @@ export component DeviceManagerPage {
     in property <[DeviceData]> devices: [];
     in-out property <string> search-text: "";
     
+    callback add-device();
     callback edit-device(int);
     callback delete-device(int);
     
@@ -62,6 +63,7 @@ export component DeviceManagerPage {
                 Button {
                     text: I18n.t("device.add", I18n.locale_version);
                     primary: true;
+                    clicked => { root.add-device(); }
                 }
             }
             

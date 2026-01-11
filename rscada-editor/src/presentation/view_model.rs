@@ -52,6 +52,7 @@ impl ViewModel {
         handlers::i18n_handler::init(self.state.clone(), ui.as_weak());
         handlers::utils_handler::init(self.state.clone(), ui.as_weak());
         handlers::project_handler::init(self.state.clone(), ui.as_weak());
+        handlers::device_handler::init(self.state.clone(), ui.as_weak());
         handlers::view_handler::init(self.state.clone(), ui.as_weak());
     }
 }

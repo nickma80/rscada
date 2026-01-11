@@ -9,6 +9,7 @@ import { Card } from "components/card.slint";
 import { Icon } from "components/icon.slint";
 import { NavItem } from "components/nav_item.slint";
 import { DeviceTable} from "components/device_table.slint";
+import { DeviceEditDialog } from "components/device_edit_dialog.slint";
 import { ViewEditDialog } from "components/view_edit_dialog.slint";
 import { SettingsDialog } from "components/settings_dialog.slint";
 import { Dialog } from "components/dialog.slint";
@@ -65,6 +66,16 @@ export component MainWindow inherits Window {
     in-out property <string> new-project-desc: "";
     in-out property <string> new-project-path: "";
 
+    // Device Dialog
+    in-out property <bool> show-device-dialog: false;
+    in-out property <bool> device-dialog-is-edit: false;
+    in-out property <string> device-dialog-id: "";
+    in-out property <string> device-dialog-name: "";
+    in-out property <string> device-dialog-protocol: "ModbusTCP";
+    in-out property <string> device-dialog-ip: "";
+    in-out property <string> device-dialog-port: "502";
+    in-out property <bool> device-dialog-enabled: true;
+
     callback create-project(string, string, string, bool);
     callback browse-project-path();
     callback open-project();
@@ -72,6 +83,10 @@ export component MainWindow inherits Window {
     callback publish-project();
     callback open-view-designer(int);
 
+    callback request-add-device(string, string, string, string, bool); // name, protocol, ip, port, enabled
+    callback request-update-device(string, string, string, string, string, bool); // id, name, protocol, ip, port, enabled
+    callback request-delete-device(string); // id
+    
     HorizontalLayout {
         height: 100%;
         //sidebar
@@ -127,8 +142,26 @@ export component MainWindow inherits Window {
                             devices: root.devices;
                             search-text <=> root.search-text;
                             
+                            add-device => {
+                                root.device-dialog-is-edit = false;
+                                root.device-dialog-id = "";
+                                root.device-dialog-name = "";
+                                root.device-dialog-protocol = "ModbusTCP";
+                                root.device-dialog-ip = "";
+                                root.device-dialog-port = "502";
+                                root.device-dialog-enabled = true;
+                                root.show-device-dialog = true;
+                            }
+                            
                             edit-device(index) => {
-                                debug("Edit device at index: ", index);
+                                root.device-dialog-is-edit = true;
+                                root.device-dialog-id = root.devices[index].id;
+                                root.device-dialog-name = root.devices[index].name;
+                                root.device-dialog-protocol = root.devices[index].protocol;
+                                root.device-dialog-ip = root.devices[index].ip_address;
+                                root.device-dialog-port = root.devices[index].port;
+                                root.device-dialog-enabled = root.devices[index].enabled;
+                                root.show-device-dialog = true;
                             }
                             
                             delete-device(index) => {
@@ -279,6 +312,50 @@ export component MainWindow inherits Window {
         }
         browse-path => {
             root.browse-project-path();
+        }
+    }
+
+    DeviceEditDialog {
+        show: root.show-device-dialog;
+        is-edit-mode: root.device-dialog-is-edit;
+        device-id: root.device-dialog-id;
+        device-name <=> root.device-dialog-name;
+        device-protocol <=> root.device-dialog-protocol;
+        device-ip <=> root.device-dialog-ip;
+        device-port <=> root.device-dialog-port;
+        device-enabled <=> root.device-dialog-enabled;
+
+        confirm(id, name, protocol, ip, port, enabled) => {
+            if (root.device-dialog-is-edit) {
+                root.request-update-device(id, name, protocol, ip, port, enabled);
+            } else {
+                root.request-add-device(name, protocol, ip, port, enabled);
+            }
+            root.show-device-dialog = false;
+        }
+        cancel => {
+            root.show-device-dialog = false;
+        }
+    }
+
+    Dialog {
+        show: root.show-delete-dialog;
+        title: I18n.t("common.delete", I18n.locale_version);
+        message: I18n.t("common.delete_confirm", I18n.locale_version);
+        confirm-text: I18n.t("common.delete", I18n.locale_version);
+        cancel-text: I18n.t("common.cancel", I18n.locale_version);
+        is-danger: true;
+        
+        confirm => {
+            if (root.current-page == "devices" && root.delete-device-index >= 0) {
+                 root.request-delete-device(root.devices[root.delete-device-index].id);
+            }
+            root.show-delete-dialog = false;
+            root.delete-device-index = -1;
+        }
+        cancel => {
+            root.show-delete-dialog = false;
+            root.delete-device-index = -1;
         }
     }
 }//end window

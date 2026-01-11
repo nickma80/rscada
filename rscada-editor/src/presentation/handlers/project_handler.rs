@@ -5,7 +5,7 @@ use crate::presentation::view_model::AppState;
 use rscada_core::domain::device::ProtocolConfig;
 use rscada_core::domain::project::Project;
 
-fn update_ui_with_project(ui: &MainWindow, project: &Project, path: &str) {
+pub fn update_ui_with_project(ui: &MainWindow, project: &Project, path: &str) {
     // 0. Project Info
     ui.set_project(ProjectData {
         id: SharedString::from(project.id.to_string()),

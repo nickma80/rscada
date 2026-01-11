@@ -1,0 +1,163 @@
+import { Theme } from "../theme.slint";
+import { Button } from "./button.slint";
+import { Input } from "./input.slint";
+import { CheckBox } from "./checkbox.slint";
+import { I18n } from "../globals.slint";
+
+export component DeviceEditDialog {
+    in-out property <bool> show: false;
+    in-out property <string> device-id: "";
+    in-out property <string> device-name: "";
+    in-out property <string> device-protocol: "ModbusTCP"; // Default
+    in-out property <string> device-ip: "127.0.0.1";
+    in-out property <string> device-port: "502";
+    in-out property <bool> device-enabled: true;
+    in property <bool> is-edit-mode: false;
+    
+    callback confirm(string /* id */, string /* name */, string /* protocol */, string /* ip */, string /* port */, bool /* enabled */);
+    callback cancel;
+    
+    if (show) : Rectangle {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        background: #00000080;
+        
+        TouchArea {
+            // Block clicks below
+        }
+        
+        // Centered dialog
+        Rectangle {
+            x: (parent.width - 500px) / 2;
+            y: (parent.height - 520px) / 2;
+            width: 500px;
+            height: 520px;
+            background: Theme.card;
+            border-radius: Theme.radius-lg;
+            border-width: 1px;
+            border-color: Theme.border;
+            
+            VerticalLayout {
+                padding: Theme.spacing-xl;
+                spacing: Theme.spacing-lg;
+                
+                Text {
+                    text: is-edit-mode ? I18n.t("device.dialog.edit_title", I18n.locale_version) : I18n.t("device.dialog.new_title", I18n.locale_version);
+                    color: Theme.foreground;
+                    font-size: Theme.font-size-xl;
+                    font-weight: 700;
+                }
+                
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    
+                    Text {
+                        text: I18n.t("device.table.name", I18n.locale_version) + " *";
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    
+                    Input {
+                        text <=> device-name;
+                        placeholder: I18n.t("device.dialog.name_placeholder", I18n.locale_version);
+                    }
+                }
+                
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    
+                    Text {
+                        text: I18n.t("device.table.protocol", I18n.locale_version);
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    
+                    HorizontalLayout {
+                        spacing: Theme.spacing-md;
+                        
+                        Button {
+                            text: "ModbusTCP";
+                            height: 32px;
+                            primary: device-protocol == "ModbusTCP";
+                            clicked => {
+                                device-protocol = "ModbusTCP";
+                            }
+                        }
+                        
+                        Button {
+                            text: "Simulation";
+                            height: 32px;
+                            primary: device-protocol == "Simulation";
+                            clicked => {
+                                device-protocol = "Simulation";
+                            }
+                        }
+                    }
+                }
+                
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    visible: device-protocol == "ModbusTCP";
+                    
+                    Text {
+                        text: I18n.t("device.table.ip", I18n.locale_version);
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    
+                    Input {
+                        text <=> device-ip;
+                        placeholder: "127.0.0.1";
+                    }
+                }
+
+                VerticalLayout {
+                    spacing: Theme.spacing-sm;
+                    visible: device-protocol == "ModbusTCP";
+                    
+                    Text {
+                        text: I18n.t("device.table.port", I18n.locale_version);
+                        color: Theme.foreground;
+                        font-size: Theme.font-size-sm;
+                        font-weight: 500;
+                    }
+                    
+                    Input {
+                        text <=> device-port;
+                        placeholder: "502";
+                    }
+                }
+                
+                CheckBox {
+                    text: I18n.t("common.enabled", I18n.locale_version);
+                    checked <=> device-enabled;
+                }
+                
+                Rectangle { vertical-stretch: 1; }
+                
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: Theme.spacing-md;
+                    
+                    Button {
+                        text: I18n.t("common.cancel", I18n.locale_version);
+                        clicked => { root.cancel(); }
+                    }
+                    
+                    Button {
+                        text: I18n.t("common.confirm", I18n.locale_version);
+                        primary: true;
+                        clicked => {
+                             root.confirm(device-id, device-name, device-protocol, device-ip, device-port, device-enabled);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

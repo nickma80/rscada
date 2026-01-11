@@ -267,6 +267,48 @@ impl ProjectService {
         }
     }
 
+    pub fn add_device_with_details(&mut self, name: String, protocol_str: String, ip: String, port: String, enabled: bool) -> Option<Device> {
+        if let Some(project) = &mut self.current_project {
+             let mut device = Device::new(name);
+             device.enabled = enabled;
+             
+             if protocol_str == "ModbusTCP" {
+                 let port_num = port.parse().unwrap_or(502);
+                 device.protocol = ProtocolConfig::ModbusTcp { ip: ip, port: port_num, slave_id: 1 };
+             } else if protocol_str == "Simulation" {
+                 device.protocol = ProtocolConfig::Simulation;
+             }
+             
+             project.devices.push(device);
+             Some(project.devices.last().unwrap().clone())
+        } else {
+            None
+        }
+    }
+
+    pub fn update_device_with_details(&mut self, id: String, name: String, protocol_str: String, ip: String, port: String, enabled: bool) -> Option<Device> {
+         if let Some(project) = &mut self.current_project {
+            let uuid = uuid::Uuid::parse_str(&id).ok()?;
+            if let Some(device) = project.devices.iter_mut().find(|d| d.id == uuid) {
+                device.name = name;
+                device.enabled = enabled;
+                
+                 if protocol_str == "ModbusTCP" {
+                     let port_num = port.parse().unwrap_or(502);
+                     device.protocol = ProtocolConfig::ModbusTcp { ip: ip, port: port_num, slave_id: 1 };
+                 } else if protocol_str == "Simulation" {
+                     device.protocol = ProtocolConfig::Simulation;
+                 }
+                 
+                 Some(device.clone())
+            } else {
+                None
+            }
+        } else {
+            None
+        }
+    }
+
     pub fn update_device_full_by_id(&mut self, id: String, name: String, description: Option<String>, protocol_index: i32, enabled: bool) -> Option<Device> {
         if let Some(project) = &mut self.current_project {
             let uuid = uuid::Uuid::parse_str(&id).ok()?;
